@@ -90,7 +90,10 @@ test(
       return response
     }
     const search = (text: string, archiveId: string | null = legacyId) =>
-      request<{ rows: (SearchResultRow & { messageFilename: string })[] }>(
+      request<{
+        rows: (SearchResultRow & { messageFilename: string })[]
+        skipped: number
+      }>(
         'search',
         {
           text,
@@ -255,6 +258,19 @@ test(
         ),
         ['Older delivery']
       )
+
+      const moved = path.join(dir, 'moved.mbox')
+      await fs.rename(source, moved)
+      assert.match((await search('invoice')).error ?? '', /original archive/i)
+      const partial = (await search('kelp', null)).result
+      assert.equal(partial?.skipped, 1)
+      assert.deepEqual(partial?.rows.map((row) => row.subject).sort(), [
+        'No date',
+        'Older delivery'
+      ])
+      await fs.rename(moved, source)
+      await fs.appendFile(source, '\r\nArchive changed after indexing.\r\n')
+      assert.match((await search('invoice')).error ?? '', /changed.*reindex/i)
     } finally {
       engine.stdin.end()
       assert.deepEqual(await exited, [0, null])

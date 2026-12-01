@@ -389,8 +389,8 @@ fn results(s: &State) -> El {
         pane = pane.child(
             col().px(14.0).py(7.0).child(
                 label(format!(
-                    "{} archive indexes need repair and were skipped.",
-                    s.skipped
+                    "Skipped {}. Restore unavailable originals or reindex the affected archives.",
+                    count(s.skipped, "archive", "archives")
                 ))
                 .wrap(),
             ),

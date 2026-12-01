@@ -11,7 +11,11 @@ import { SearchService } from '../main/search'
 import { AgentAccessStore } from '../mcp/access'
 import { ExportJournal } from './export-journal'
 import type { ArchiveSummary, ImportProgressEvent } from '@shared/contracts'
-import { getArchiveRecoveryIdentity } from '@shared/recovery-files'
+import {
+  captureSourceSnapshot,
+  getArchiveRecoveryIdentity,
+  sameSource
+} from '@shared/recovery-files'
 import { parseSearchInput } from '@shared/search'
 import { buildSafeFilename } from '@shared/filenames'
 import { isMboxSeparatorLine } from '@shared/mbox'
@@ -311,6 +315,26 @@ export async function runDesktop(dataPath: string) {
     }
   }
 
+  async function searchIssue(archive: ArchiveSummary): Promise<string | null> {
+    let indexedSource
+    try {
+      indexedSource = getArchiveRecoveryIdentity(pool.getDatabase(archive))
+        .sourceSnapshot
+    } catch {
+      return 'Reindex the selected archive before searching.'
+    }
+    const source = await captureSourceSnapshot(archive.sourcePath).catch(
+      () => null
+    )
+    if (!source) {
+      return 'The original archive is unavailable. Make it available at its original location before searching.'
+    }
+    if (!sameSource(source, indexedSource)) {
+      return 'The original archive has changed. Reindex it before searching.'
+    }
+    return null
+  }
+
   async function dispatch(input: z.infer<typeof request>) {
     switch (input.op) {
       case 'archives': {
@@ -367,15 +391,22 @@ export async function runDesktop(dataPath: string) {
         const indexed = candidates.filter(
           (archive) => archive.status === 'ready'
         )
-        const compatible = indexed.filter((archive) => !needsReindex(archive))
-        const skipped = indexed.length - compatible.length
-        if (skipped && !compatible.length)
-          throw new Error('Reindex the selected archives before searching.')
+        const issues = await Promise.all(indexed.map(searchIssue))
+        const searchable = indexed.filter((_, index) => issues[index] === null)
+        const skipped = indexed.length - searchable.length
+        const firstIssue = issues.find((issue) => issue !== null)
+        if (firstIssue && !searchable.length) {
+          throw new Error(
+            indexed.length === 1
+              ? firstIssue
+              : 'The selected archives could not be searched. Restore unavailable originals or reindex the affected archives.'
+          )
+        }
         const parsed = parseSearchInput(input.text)
         const hasAttachments =
           input.hasAttachments || Boolean(parsed.filters.hasAttachments)
         const rows =
-          compatible.length === 0
+          searchable.length === 0
             ? []
             : search.search({
                 text: parsed.text,
@@ -386,7 +417,7 @@ export async function runDesktop(dataPath: string) {
                   (hasAttachments && parsed.text.trim().length > 0),
                 filters: {
                   ...parsed.filters,
-                  archiveIds: compatible.map((archive) => archive.id),
+                  archiveIds: searchable.map((archive) => archive.id),
                   hasAttachments,
                   sender: [input.sender, parsed.filters.sender]
                     .filter(Boolean)
@@ -395,6 +426,10 @@ export async function runDesktop(dataPath: string) {
                   dateTo: parsed.filters.dateTo ?? input.dateTo
                 }
               })
+        const changed = (await Promise.all(searchable.map(searchIssue))).find(
+          (issue) => issue !== null
+        )
+        if (changed) throw new Error(changed)
         return {
           capped: rows.length > 500,
           skipped,
