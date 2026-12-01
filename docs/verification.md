@@ -1,5 +1,24 @@
 # Liferaft verification
 
+## 0.3.3 original archive checks
+
+1 December 2026, Melbourne. The isolated install on macOS 26.6.2 arm64
+imported fictional mail through the native chooser, found and previewed its
+invoice, and saved a byte-exact PDF. The source digest was unchanged. After
+renaming the fictional source, a new search showed how to restore access
+instead of showing cached matches. The packaged engine regression also
+covered changed originals and searches across healthy and unavailable
+archives.
+
+[PR #27](https://github.com/loftwah/liferaft/pull/27) merged as
+`c215e25458154001ad68b7295ab890dd3b7caf12`. The
+[v0.3.3 release](https://github.com/loftwah/liferaft/releases/tag/v0.3.3)
+published and the live site served its download and corrected media links.
+The GitHub DMG digest matched the local and public checksums. The release run
+took 211 seconds through the live website check. The cold Rust build took
+102 seconds and GitHub publication took 53 seconds. The native UI check ran
+alongside publication and finished after the website check.
+
 ## 0.3.1 attachment search and archive browsing
 
 13 November 2026, Melbourne. Tested on macOS 26.6.2 arm64. The installer

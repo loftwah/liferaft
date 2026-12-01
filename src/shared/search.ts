@@ -43,9 +43,10 @@ export interface ParsedSearchInput {
 }
 
 export function buildFtsMatchQuery(input: string): string | null {
-  const tokens = [...input.matchAll(TOKEN_PATTERN)]
-    .map((match) => sanitizeSearchToken(match[1] ?? match[2] ?? ''))
-    .flat()
+  const tokens = [...input.matchAll(TOKEN_PATTERN)].flatMap((match) => {
+    const terms = sanitizeSearchToken(match[1] ?? match[2] ?? '')
+    return match[1] !== undefined && terms.length > 0 ? [terms.join(' ')] : terms
+  })
 
   if (tokens.length === 0) {
     return null
@@ -60,7 +61,7 @@ export function parseSearchInput(input: string): ParsedSearchInput {
   let preferAttachments = false
 
   for (const match of input.matchAll(SEARCH_INPUT_PATTERN)) {
-    const token = (match[3] ?? match[0]).trim()
+    const token = match[0].trim()
     if (match[3] !== undefined) {
       textTokens.push(token)
       continue

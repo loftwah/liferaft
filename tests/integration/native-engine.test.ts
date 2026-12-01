@@ -44,12 +44,41 @@ test(
       ].join('\r\n')
     )
     const invoice = fictionalInvoiceMbox()
+    const textAttachments = [
+      [
+        'notes; April.txt',
+        'filename="notes; April.txt"',
+        'Expected=20bytes',
+        'Expected bytes'
+      ],
+      [
+        'Mélanie.txt',
+        "filename*0*=UTF-8''M%C3%A9; filename*1*=lanie.txt",
+        'First line\r\n',
+        'First line\r\n'
+      ],
+      ['empty.txt', "filename*=UTF-8''empty.txt", '', '']
+    ] as const
     const escapedInvoice = Buffer.from(
       invoice
         .toString()
         .replace(
           'This is fictional test mail.',
           'This is fictional test mail.\r\n>From the accounts desk'
+        )
+        .replace(
+          '--mcp-integration--',
+          textAttachments
+            .flatMap(([, filenameParameter, encoded]) => [
+              '--mcp-integration',
+              'Content-Type: text/plain',
+              `Content-Disposition: attachment; ${filenameParameter}`,
+              'Content-Transfer-Encoding: quoted-printable',
+              '',
+              encoded
+            ])
+            .concat('--mcp-integration--')
+            .join('\r\n')
         )
     )
     const archive = Buffer.concat([escapedInvoice, html])
@@ -93,18 +122,15 @@ test(
       request<{
         rows: (SearchResultRow & { messageFilename: string })[]
         skipped: number
-      }>(
-        'search',
-        {
-          text,
-          archiveId,
-          sender: '',
-          dateFrom: '',
-          dateTo: '',
-          hasAttachments: false,
-          preferAttachments: false
-        }
-      )
+      }>('search', {
+        text,
+        archiveId,
+        sender: '',
+        dateFrom: '',
+        dateTo: '',
+        hasAttachments: false,
+        preferAttachments: false
+      })
     const waitForIndex = async () => {
       for (let i = 0; i < 80; i++) {
         const a = (await request<Archive[]>('archives')).result?.[0]
@@ -138,6 +164,10 @@ test(
       assert.ok(hit)
       assert.equal(hit.subject, 'HTML-only order')
       assert.doesNotMatch(hit.snippet, /<\/?mark>/)
+      assert.equal(
+        (await search('from:Test "fictional kelp"')).result?.rows[0]?.id,
+        hit.id
+      )
       const ref = {
         archiveId: legacyId,
         messageId: hit.id,
@@ -149,7 +179,7 @@ test(
       assert.equal(Object.hasOwn(result ?? {}, 'html'), false)
 
       assert.deepEqual((await search('filename:kelp')).result?.rows, [])
-      assert.deepEqual((await search('invoice filetype:txt')).result?.rows, [])
+      assert.deepEqual((await search('kelp filetype:txt')).result?.rows, [])
       assert.equal(
         (await search('filename:"invoice.pdf" filetype:.PDF from:Alice')).result
           ?.rows[0]?.attachmentFilename,
@@ -169,6 +199,24 @@ test(
         destination
       )
       assert.deepEqual(await fs.readFile(destination), fictionalInvoicePdf())
+      for (const [filename, , , expected] of textAttachments) {
+        const part = (await search(`filename:"${filename}"`)).result?.rows[0]
+        assert.ok(part?.attachmentId)
+        assert.equal(part.attachmentFilename, filename)
+        const output = path.join(dir, filename)
+        assert.equal(
+          (
+            await request<{ path: string }>('recover', {
+              ...args,
+              attachmentId: part.attachmentId,
+              destination: output
+            })
+          ).result?.path,
+          output
+        )
+        assert.deepEqual(await fs.readFile(output), Buffer.from(expected))
+      }
+      assert.deepEqual((await search('"fictional delivery"')).result?.rows, [])
       assert.match(
         (await request('recover', args)).error ?? '',
         /already exists/

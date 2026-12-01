@@ -1,6 +1,6 @@
 {
   "name": "liferaft",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "private": true,
   "productName": "Liferaft",
   "description": "Local, read-only desktop app for indexing and recovering messages and attachments from large MBOX archives.",
@@ -27,6 +27,7 @@
     "@modelcontextprotocol/server": "2.4.0",
     "better-sqlite3": "13.1.1",
     "html-to-text": "10.0.1",
+    "libmime": "5.6.4",
     "mailparser": "3.14.3",
     "mime-types": "3.0.2",
     "sanitize-filename": "1.6.5",

@@ -1,5 +1,26 @@
 import { PassThrough, Transform } from 'node:stream'
 
+/** A MIME delimiter owns its leading line break, even in an older index. */
+export function removeMultipartBoundaryLineBreak(): Transform {
+  let tail = Buffer.alloc(0)
+  return new Transform({
+    transform(chunk: Buffer, _encoding, callback) {
+      const bytes = Buffer.concat([tail, chunk])
+      const end = Math.max(0, bytes.length - 2)
+      tail = Buffer.from(bytes.subarray(end))
+      callback(null, bytes.subarray(0, end))
+    },
+    flush(callback) {
+      let end = tail.length
+      if (tail[end - 1] === 0x0a) {
+        end -= 1
+        if (tail[end - 1] === 0x0d) end -= 1
+      }
+      callback(null, tail.subarray(0, end))
+    }
+  })
+}
+
 export function decoderForTransferEncoding(encoding: string | null): Transform {
   const normalized = (encoding ?? '').trim().toLowerCase()
 
