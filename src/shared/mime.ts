@@ -1,3 +1,5 @@
+import libmime from 'libmime'
+
 export interface ParsedHeaders {
   raw: Record<string, string>
   contentType: string | null
@@ -46,25 +48,10 @@ export function parseHeaderValue(header: string | null): ParsedHeaderValue {
     return { value: '', params: {} }
   }
 
-  const segments = header.split(';')
-  const value = segments.shift()?.trim().toLowerCase() ?? ''
-  const params: Record<string, string> = {}
-
-  for (const segment of segments) {
-    const equals = segment.indexOf('=')
-    if (equals === -1) {
-      continue
-    }
-
-    const key = segment.slice(0, equals).trim().toLowerCase().replace(/\*$/, '')
-    const rawValue = segment
-      .slice(equals + 1)
-      .trim()
-      .replace(/^"(.*)"$/, '$1')
-    params[key] = rawValue
-  }
-
-  return { value, params }
+  const { value, params } = libmime.parseHeaderValue(header, {
+    stripComments: true
+  })
+  return { value: value.toLowerCase(), params }
 }
 
 export function getMultipartBoundary(

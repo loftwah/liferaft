@@ -10,7 +10,8 @@ recovery walkthrough.
    original MBOX available while you work.
 2. Choose **Add archive**. Liferaft opens the source read-only and builds a
    separate local index. You can cancel indexing from the toolbar.
-3. Search for a filename, sender, subject or phrase. Use **Show filters** to
+3. Search for a filename, sender, subject or phrase. Put a phrase in quotes to
+   match those words in order. Use **Show filters** to
    narrow the search, or use shortcuts such as `filename:invoice`,
    `from:alice`, `has:attachment`, `after:2026-01-01` and
    `before:2026-11-12`. For an exact attachment filter, use
@@ -34,11 +35,11 @@ for the index. Reindexing may temporarily need space for two copies of the index
 
 ## Downloads and source
 
-[Download Liferaft v0.3.3](https://github.com/loftwah/liferaft/releases/download/v0.3.3/Liferaft-0.3.3-mac-arm64.dmg)
+[Download Liferaft v0.3.4](https://github.com/loftwah/liferaft/releases/download/v0.3.4/Liferaft-0.3.4-mac-arm64.dmg)
 for Apple silicon Macs on macOS 13.5 or later. Open the DMG, drag Liferaft into
 Applications and try opening it. The build is unnotarised. If macOS blocks it
 and you trust the download, follow Apple’s [Open Anyway instructions](https://support.apple.com/en-us/102445).
-The [release notes](https://github.com/loftwah/liferaft/releases/tag/v0.3.3)
+The [release notes](https://github.com/loftwah/liferaft/releases/tag/v0.3.4)
 include the SHA-256 checksum. The [earlier v0.1.2 release](https://github.com/loftwah/liferaft/releases/tag/v0.1.2)
 uses Electron and includes Windows and Linux installers.
 
@@ -46,7 +47,8 @@ Rune reuses the existing catalogue, indexes and agent settings in
 `~/Library/Application Support/liferaft` on macOS. Quit older Liferaft builds
 before switching. An index that lacks recovery identity metadata needs
 reindexing. Reindex a compatible older archive if you need to search text
-in its HTML-only messages.
+in its HTML-only messages or need to refresh an incorrectly indexed attachment
+name.
 
 [Agent access](docs/AGENT_RECOVERY.md) is optional and starts off. You approve
 the archives and recovery folder. Your chosen local agent may send returned mail

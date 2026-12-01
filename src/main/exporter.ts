@@ -10,7 +10,10 @@ import {
   type TemporaryTracker,
   type ArchiveExportOptions
 } from '@shared/recovery-files'
-import { decoderForTransferEncoding } from '@shared/transfer-decoder'
+import {
+  decoderForTransferEncoding,
+  removeMultipartBoundaryLineBreak
+} from '@shared/transfer-decoder'
 import type { ArchiveDatabasePool } from './archive-db'
 import type { CatalogStore } from './catalog'
 
@@ -24,6 +27,10 @@ interface AttachmentExportRow {
   content_transfer_encoding: string | null
   body_offset_start: number
   body_offset_end: number
+}
+
+interface AttachmentRecoveryRow extends AttachmentExportRow {
+  ends_at_mime_boundary: number
 }
 
 interface MessageExportRow {
@@ -106,6 +113,9 @@ export class ExportService {
       expectedSource: identity.sourceSnapshot,
       transforms: [
         new MboxRdUnescapeTransform(),
+        ...(attachment.ends_at_mime_boundary
+          ? [removeMultipartBoundaryLineBreak()]
+          : []),
         decoderForTransferEncoding(attachment.content_transfer_encoding)
       ],
       validateBeforeCommit: async () => {
@@ -150,15 +160,16 @@ export class ExportService {
   private getAttachment(
     archiveId: string,
     attachmentId: number
-  ): AttachmentExportRow {
+  ): AttachmentRecoveryRow {
     const { db } = this.getRecoveryArchive(archiveId)
     const attachment = db
       .prepare(
-        `SELECT id, message_id, filename, content_type, content_transfer_encoding, body_offset_start, body_offset_end
-         FROM attachments
-         WHERE id = ?`
+        `SELECT a.*,
+                a.body_offset_end = a.offset_end AND a.offset_end < m.mbox_offset_end AS ends_at_mime_boundary
+         FROM attachments a JOIN messages m ON m.id = a.message_id
+         WHERE a.id = ?`
       )
-      .get(attachmentId) as AttachmentExportRow | undefined
+      .get(attachmentId) as AttachmentRecoveryRow | undefined
 
     if (!attachment) {
       throw new Error('Attachment not found')
