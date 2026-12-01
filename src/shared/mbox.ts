@@ -18,41 +18,63 @@ export function unescapeMboxRdLine(line: Buffer): Buffer {
     index > 0 &&
     line.subarray(index, index + 5).toString('utf8') === 'From '
   ) {
-    return Buffer.concat([line.subarray(1)])
+    return line.subarray(1)
   }
 
   return line
 }
 
+export class MboxLineBuffer {
+  private parts: Buffer[] = []
+  private size = 0
+
+  get length(): number {
+    return this.size
+  }
+
+  append(part: Buffer): void {
+    if (!part.length) return
+    this.parts.push(part)
+    this.size += part.length
+  }
+
+  take(last = Buffer.alloc(0)): Buffer {
+    if (!this.size) return last
+    this.append(last)
+    const line = Buffer.concat(this.parts, this.size)
+    this.parts = []
+    this.size = 0
+    return line
+  }
+}
+
 export class MboxRdUnescapeTransform extends Transform {
-  private buffered: Buffer = Buffer.alloc(0)
+  private readonly buffered = new MboxLineBuffer()
 
   override _transform(
     chunk: Buffer,
     _encoding: BufferEncoding,
     callback: (error?: Error | null) => void
   ): void {
-    const data =
-      this.buffered.length > 0 ? Buffer.concat([this.buffered, chunk]) : chunk
     let lineStart = 0
 
-    for (let index = 0; index < data.length; index += 1) {
-      if (data[index] !== 0x0a) {
-        continue
-      }
-
-      const line = data.subarray(lineStart, index + 1)
+    for (
+      let index = chunk.indexOf(0x0a);
+      index !== -1;
+      index = chunk.indexOf(0x0a, lineStart)
+    ) {
+      const line = this.buffered.take(chunk.subarray(lineStart, index + 1))
       this.push(unescapeMboxRdLine(line))
       lineStart = index + 1
     }
 
-    this.buffered = Buffer.from(data.subarray(lineStart))
+    this.buffered.append(chunk.subarray(lineStart))
     callback()
   }
 
   override _flush(callback: (error?: Error | null) => void): void {
     if (this.buffered.length > 0) {
-      this.push(unescapeMboxRdLine(this.buffered))
+      this.push(unescapeMboxRdLine(this.buffered.take()))
     }
 
     callback()

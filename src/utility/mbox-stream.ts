@@ -14,7 +14,11 @@ import {
   type IndexedAttachmentRecord,
   type IndexedMessageRecord
 } from '@shared/schema'
-import { isMboxSeparatorLine, unescapeMboxRdLine } from '@shared/mbox'
+import {
+  isMboxSeparatorLine,
+  MboxLineBuffer,
+  unescapeMboxRdLine
+} from '@shared/mbox'
 import Database from '@shared/sqlite-runtime'
 import { captureSourceSnapshot, withSourceRange } from '@shared/recovery-files'
 
@@ -255,7 +259,7 @@ async function streamMbox(
   onMessage: (message: FinalizedMessage) => Promise<void>,
   onBytes: (bytesProcessed: number) => void
 ): Promise<void> {
-  let buffered = Buffer.alloc(0)
+  const buffered = new MboxLineBuffer()
   let bytesProcessed = 0
   let currentBuffers: Buffer[] = []
   let currentBytes = 0
@@ -270,22 +274,20 @@ async function streamMbox(
   }
   let currentStartOffset = 0
   let currentOpen = false
-  let dataStartOffset = 0
 
   for await (const rawChunk of stream) {
     const chunk = rawChunk as Buffer
-    const data = buffered.length > 0 ? Buffer.concat([buffered, chunk]) : chunk
-    dataStartOffset = bytesProcessed - buffered.length
+    const chunkOffset = bytesProcessed
     bytesProcessed += chunk.length
 
     let lineStart = 0
-    for (let index = 0; index < data.length; index += 1) {
-      if (data[index] !== 0x0a) {
-        continue
-      }
-
-      const line = data.subarray(lineStart, index + 1)
-      const lineOffset = dataStartOffset + lineStart
+    for (
+      let index = chunk.indexOf(0x0a);
+      index !== -1;
+      index = chunk.indexOf(0x0a, lineStart)
+    ) {
+      const lineOffset = chunkOffset + lineStart - buffered.length
+      const line = buffered.take(chunk.subarray(lineStart, index + 1))
 
       if (isMboxSeparatorLine(line)) {
         if (currentOpen) {
@@ -312,7 +314,7 @@ async function streamMbox(
       lineStart = index + 1
     }
 
-    buffered = Buffer.from(data.subarray(lineStart))
+    buffered.append(chunk.subarray(lineStart))
     if (currentBytes + buffered.length > MAX_INDEXED_MESSAGE_BYTES) {
       throw new Error(
         'A message exceeds the 64 MiB indexing limit. Use a separate, smaller archive copy.'
@@ -324,10 +326,10 @@ async function streamMbox(
   if (buffered.length > 0) {
     if (!currentOpen) {
       currentOpen = true
-      currentStartOffset = dataStartOffset
+      currentStartOffset = bytesProcessed - buffered.length
     }
 
-    append(buffered)
+    append(buffered.take())
   }
 
   if (currentOpen && currentBuffers.length > 0) {
