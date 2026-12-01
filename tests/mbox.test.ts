@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'bun:test'
+import { Readable } from 'node:stream'
 import { buildSafeFilename } from '../src/shared/filenames'
-import { isMboxSeparatorLine, unescapeMboxRdLine } from '../src/shared/mbox'
+import {
+  isMboxSeparatorLine,
+  MboxRdUnescapeTransform,
+  unescapeMboxRdLine
+} from '../src/shared/mbox'
 import {
   extractAttachmentParts,
   normalizeMessage
@@ -52,6 +57,21 @@ describe('mbox helpers', () => {
       Buffer.from('Header: value\r\n\r\n>From kept\r\n', 'utf8')
     )
     expect(normalized.toString('utf8')).toContain('\r\n\r\nFrom kept\r\n')
+  })
+
+  test('unescapes a split MBOX-RD prefix and a final line without a newline', async () => {
+    const chunks = ['A\r', '\n>>Fr', 'om prefix\r\n', '>', 'From final'].map(
+      (text) => Buffer.from(text)
+    )
+    const output: Buffer[] = []
+    for await (const chunk of Readable.from(chunks).pipe(
+      new MboxRdUnescapeTransform()
+    )) {
+      output.push(chunk)
+    }
+    expect(Buffer.concat(output).toString()).toBe(
+      'A\r\n>From prefix\r\nFrom final'
+    )
   })
 
   test('extracts attachment offsets from MIME parts', () => {

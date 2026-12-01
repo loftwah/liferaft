@@ -1,5 +1,43 @@
 # Liferaft verification
 
+## 0.3.5 long-line import comparison
+
+1 December 2026, Melbourne. The source importer on Node 24.22.1 and
+macOS 26.6.2 arm64 compared 2, 8 and 16 MiB fictional plain-text messages.
+Each used the same repeated 16-word phrase and byte length within its pair.
+The wrapped case replaced the phrase's trailing space with a line feed.
+Measurements include indexing one message into a new local SQLite index.
+Fixture creation and checksum checks were outside the timer.
+
+| Body size | Single line v0.3.4 | Single line candidate | Wrapped v0.3.4 | Wrapped candidate |
+| --- | ---: | ---: | ---: | ---: |
+| 2 MiB | 188 ms | 77 ms | 129 ms | 112 ms |
+| 8 MiB | 2,120 ms | 393 ms | 374 ms | 380 ms |
+| 16 MiB | 7,713 ms | 640 ms | 802 ms | 839 ms |
+
+The baseline was `06432bd`. Each table entry is one observation. Two
+candidate repeats at 16 MiB took 599 and 610 ms for the single line, and
+833 and 824 ms for wrapped text. Every fixture indexed one message, and its
+MBOX checksum was identical afterward.
+These measurements cover the importer and this message shape. The focused
+desktop protocol regression also recovers an exact .eml with a line spanning
+multiple read chunks. See the release PR for installed and live checks.
+
+## 0.3.4 exact search and attachment recovery
+
+On the same Mac, the isolated v0.3.4 app imported a fictional archive,
+rejected a nonadjacent quoted phrase, found the exact phrase and a filename
+with a semicolon, opened the preview and recovered the exact 14-byte text
+attachment. The MBOX checksum was unchanged. The packaged engine and installed
+MCP executable also passed their focused recovery checks. The MCP check used
+a protocol test client.
+
+[PR #28](https://github.com/loftwah/liferaft/pull/28) merged as
+`06432bd62d6b88f02a65fb4a5c6d4856c0c9c181`. The
+[v0.3.4 release](https://github.com/loftwah/liferaft/releases/tag/v0.3.4) and
+public checksum were verified in 110 seconds. Full native acceptance finished
+at 428 seconds after a computer-use timeout, above the 120-second budget.
+
 ## 0.3.3 original archive checks
 
 1 December 2026, Melbourne. The isolated install on macOS 26.6.2 arm64

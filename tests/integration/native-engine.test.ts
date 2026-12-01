@@ -64,7 +64,7 @@ test(
         .toString()
         .replace(
           'This is fictional test mail.',
-          'This is fictional test mail.\r\n>From the accounts desk'
+          `This is fictional test mail.\r\n${'x'.repeat(256 * 1024 + 13)}\r\n>From the accounts desk`
         )
         .replace(
           '--mcp-integration--',
