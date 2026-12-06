@@ -98,10 +98,20 @@ unapproved folder and refused further reads and exports after **Revoke access**.
 The MBOX remained byte-identical. The desktop preview still showed the same
 invoice, and cancelling **Recover invoice.pdf** returned focus to that button.
 
-OpenCode v2.3.0 loaded the displayed configuration and reached the packaged
-tools. The local Qwen 2.5 3B and Llama 3.2 3B runs failed to pass valid references
-into the export. Neither produced a file. The [replay receipt](https://github.com/loftwah/liferaft/issues/9)
-records the released hash, measured output and remaining client limits.
+OpenCode v2.3.0 reached the packaged tools. In the original one-request trial,
+local Qwen 2.5 3B and Llama 3.2 3B both supplied invalid references and produced
+zero files. With one action per turn in a persistent local OpenCode session,
+Qwen recovered the exact 609-byte PDF twice. The four turns took 11.92 and
+12.22 seconds. Llama found and opened the message. The attachment export
+returned `selection_required` and wrote no file.
+Both staged runs used the installed local models and recorded zero provider cost.
+
+A fresh packaged connection rejected another connection's `sourceRef` with
+`stale_selection`. The original connection returned `access_disabled` after
+revocation. The direct packaged export matched the same fixture digest,
+`8b052b3da834eb019e1a199a92a41c6880a8ca401dff8cfd628650dad70bf6e2`.
+See the [four-turn replay](AGENT_RECOVERY.md#recover-one-attachment-in-four-turns)
+and [client evidence](https://github.com/loftwah/liferaft/issues/30).
 
 ## 0.3.0 public Rune release
 
