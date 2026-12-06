@@ -1,0 +1,29 @@
+{
+  "id": "liferaft-recovery-copy",
+  "revision": 1,
+  "purpose": "Explain where Liferaft saves a recovered copy.",
+  "technique": "https://composer.loftwah.com/demo/examples/event-trays",
+  "source": "https://github.com/loftwah/liferaft/blob/main/scripts/build-recovery-copy-diagrams.mjs",
+  "rights": "Original instructional diagrams of fictional recovery. No private message, archive or attachment data.",
+  "fixtures": "https://github.com/loftwah/liferaft/blob/main/docs/verification.md",
+  "renderer": "@excalidraw/excalidraw@0.18.1 via LDraw ecc1ea8089ea7865dc8bbdf6f78e9675defc602b",
+  "alternatives": [
+    {
+      "id": "source-and-copy",
+      "editable": "source-and-copy.excalidraw",
+      "preview": "source-and-copy.png",
+      "placement": "https://liferaft.loftwah.com/#recover-a-copy",
+      "renderSeconds": 1.53
+    },
+    {
+      "id": "recovery-steps",
+      "editable": "recovery-steps.excalidraw",
+      "preview": "recovery-steps.png",
+      "renderSeconds": 1.49,
+      "tradeOff": "Shows the full sequence. It repeats the adjacent recovery steps and leaves the source location implicit."
+    }
+  ],
+  "localProviderCharge": 0,
+  "replay": "Run node scripts/build-recovery-copy-diagrams.mjs at Liferaft root. Use pnpm render <diagram.excalidraw> <output-directory> from the pinned LDraw checkout.",
+  "selection": "The guide provisionally uses the source-and-copy layout. Independent learner timing and owner preference have not been measured."
+}
