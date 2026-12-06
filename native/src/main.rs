@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 use std::time::Duration;
 
+use rune::prefs::Prefs;
 use rune::{AppSpec, FileDialogOptions, Key, KeyEvent, TextEdit, Tx, Waker};
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -24,6 +25,9 @@ enum Pending {
 
 #[derive(Default)]
 struct State {
+    appearance: Option<Prefs>,
+    solid_controls: bool,
+    appearance_save_failed: bool,
     engine: Option<Engine>,
     icon: Option<rune::Image>,
     pending: Option<Pending>,
@@ -57,6 +61,14 @@ struct State {
 }
 
 impl State {
+    fn toggle_solid_controls(&mut self) {
+        self.solid_controls = !self.solid_controls;
+        self.appearance_save_failed = self
+            .appearance
+            .as_mut()
+            .is_none_or(|prefs| prefs.set("solid-controls", &self.solid_controls).is_err());
+    }
+
     fn ready(&self) -> bool {
         self.engine.is_some() && self.pending.is_none() && !self.chooser
     }
@@ -369,6 +381,11 @@ fn limit(text: &str, chars: usize) -> String {
 }
 
 fn setup(state: &mut State, waker: Waker) {
+    if let Ok(data) = engine::data_path() {
+        let prefs = Prefs::at(data.join("appearance.json"));
+        state.solid_controls = prefs.get("solid-controls").unwrap_or(false);
+        state.appearance = Some(prefs);
+    }
     state.icon = Some(
         rune::ImageCache::new(waker.clone()).load(include_bytes!("../assets/icon.png").as_slice()),
     );
