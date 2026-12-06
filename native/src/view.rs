@@ -32,6 +32,14 @@ fn accent() -> Color {
     colour("#28546a")
 }
 
+fn control_surface(solid: bool) -> Color {
+    if solid {
+        light()
+    } else {
+        colour("#e7efed").alpha(0.88)
+    }
+}
+
 fn label(value: impl Into<String>) -> El {
     text(value).font(type_::LABEL).color(muted())
 }
@@ -831,24 +839,39 @@ pub fn view(s: &State, _: &mut Cx<State>) -> El {
         .fill(paper())
         .child(
             row()
-                .h(56.0)
+                .h(60.0)
                 .w_full()
                 .px(16.0)
                 .gap(9.0)
                 .center_y()
-                .fill(light())
+                .fill(control_surface(s.solid_controls))
                 .child(icon)
                 .child(heading("Liferaft", 19.0, 1))
                 .child(el().grow(1.0))
-                .child(label("Local MBOX recovery"))
-                .child(button(
-                    "agent-access",
-                    "Agent access",
-                    s.ready() && !s.access_open,
-                    false,
-                    State::open_access,
-                ))
-                .child(import),
+                .children(s.appearance_save_failed.then(|| {
+                    label("Could not save the control appearance.").live_region(LiveRegion::Polite)
+                }))
+                .child(
+                    check(
+                        "solid-controls",
+                        "Solid controls",
+                        s.solid_controls,
+                        true,
+                        |s, _| s.toggle_solid_controls(),
+                    )
+                    .min_h(40.0),
+                )
+                .child(
+                    button(
+                        "agent-access",
+                        "Agent access",
+                        s.ready() && !s.access_open,
+                        false,
+                        State::open_access,
+                    )
+                    .h(40.0),
+                )
+                .child(import.h(40.0)),
         )
         .child(separator());
 
@@ -856,30 +879,37 @@ pub fn view(s: &State, _: &mut Cx<State>) -> El {
         root = root.child(access_panel(s));
     } else {
         let search_bar = row()
-            .h(53.0)
+            .h(56.0)
             .w_full()
             .px(12.0)
+            .fill(control_surface(s.solid_controls))
             .gap(8.0)
             .center_y()
-            .child(field(
-                "query",
-                "Search archives",
-                "Search subject, sender, text or filename",
-                &s.query,
-                |s| &mut s.query,
-            ))
-            .child(button("search", "Search", s.ready(), true, State::search))
-            .child(button(
-                "filters",
-                if s.filters {
-                    "Hide filters"
-                } else {
-                    "Show filters"
-                },
-                true,
-                false,
-                |s, _| s.filters = !s.filters,
-            ));
+            .child(
+                field(
+                    "query",
+                    "Search archives",
+                    "Search subject, sender, text or filename",
+                    &s.query,
+                    |s| &mut s.query,
+                )
+                .h(40.0),
+            )
+            .child(button("search", "Search", s.ready(), true, State::search).h(40.0))
+            .child(
+                button(
+                    "filters",
+                    if s.filters {
+                        "Hide filters"
+                    } else {
+                        "Show filters"
+                    },
+                    true,
+                    false,
+                    |s, _| s.filters = !s.filters,
+                )
+                .h(40.0),
+            );
         root = root.child(search_bar).child(separator());
         if s.filters {
             root = root
