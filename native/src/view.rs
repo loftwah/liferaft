@@ -16,14 +16,11 @@ fn navy() -> Color {
 fn muted() -> Color {
     colour("#4e626c")
 }
-fn paper() -> Color {
-    colour("#faf7ef")
-}
 fn light() -> Color {
-    colour("#fffdf7")
+    Color::WHITE
 }
 fn line() -> Color {
-    colour("#d9d8cc")
+    colour("#d9d9d9")
 }
 fn blue() -> Color {
     colour("#deebed")
@@ -33,11 +30,8 @@ fn accent() -> Color {
 }
 
 fn control_surface(solid: bool) -> Color {
-    if solid {
-        light()
-    } else {
-        colour("#e7efed").alpha(0.88)
-    }
+    let neutral = colour("#f2f2f2");
+    if solid { neutral } else { neutral.alpha(0.88) }
 }
 
 fn label(value: impl Into<String>) -> El {
@@ -91,7 +85,7 @@ fn button(
         .fill(if active {
             background
         } else {
-            colour("#efeee6")
+            colour("#e6e6e6")
         })
         .border(1.0, if primary && active { accent() } else { line() })
         .focus_ring(2.0, 2.0, accent())
@@ -195,7 +189,7 @@ fn archive_row(
         .px(10.0)
         .py(8.0)
         .gap(3.0)
-        .fill(if selected { blue() } else { paper() })
+        .fill(if selected { blue() } else { light() })
         .radius(4.0)
         .role("button")
         .label(format!("{caption}, {detail}"))
@@ -296,7 +290,7 @@ fn archives(s: &State) -> El {
     let mut section = col()
         .w(224.0)
         .h_full()
-        .fill(paper())
+        .fill(light())
         .child(
             row()
                 .h(48.0)
@@ -510,7 +504,7 @@ fn preview(s: &State) -> El {
         .grow(1.55)
         .min_w(460.0)
         .h_full()
-        .fill(paper())
+        .fill(light())
         .child(
             row()
                 .h(48.0)
@@ -836,7 +830,7 @@ pub fn view(s: &State, _: &mut Cx<State>) -> El {
         .key("liferaft")
         .w_full()
         .h_full()
-        .fill(paper())
+        .fill(light())
         .child(
             row()
                 .h(60.0)
