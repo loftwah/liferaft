@@ -35,11 +35,11 @@ for the index. Reindexing may temporarily need space for two copies of the index
 
 ## Downloads and source
 
-[Download Liferaft v0.3.6](https://github.com/loftwah/liferaft/releases/download/v0.3.6/Liferaft-0.3.6-mac-arm64.dmg)
+[Download Liferaft v0.3.7](https://github.com/loftwah/liferaft/releases/download/v0.3.7/Liferaft-0.3.7-mac-arm64.dmg)
 for Apple silicon Macs on macOS 13.5 or later. Open the DMG, drag Liferaft into
 Applications and try opening it. The build is unnotarised. If macOS blocks it
 and you trust the download, follow Apple’s [Open Anyway instructions](https://support.apple.com/en-us/102445).
-The [release notes](https://github.com/loftwah/liferaft/releases/tag/v0.3.6)
+The [release notes](https://github.com/loftwah/liferaft/releases/tag/v0.3.7)
 include the SHA-256 checksum. The [earlier v0.1.2 release](https://github.com/loftwah/liferaft/releases/tag/v0.1.2)
 uses Electron and includes Windows and Linux installers.
 
