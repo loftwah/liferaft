@@ -47,6 +47,24 @@ For configuration-file setup, OpenCode v2 uses `mcp.servers`. Set
 
 Follow the [current OpenCode MCP documentation](https://opencode.ai/docs/mcp-servers) if your installed version uses a different configuration format. Run a fictional search from the configured workspace to check the connection. With OpenCode v2.3.0, a workspace run reached Liferaft even when `opencode mcp list` showed no servers. Check the tool result and recovered file before relying on the model's answer.
 
+#### Recover one attachment in four turns
+
+Keep the same OpenCode session and Liferaft connection throughout. Start with
+fictional mail and send one request at a time. Read the tool result before
+sending the next request.
+
+1. Ask `liferaft_list_archives` for the approved recovery folder ID.
+2. Ask `liferaft_search` to find `filename:invoice.pdf filetype:pdf`.
+3. Ask `liferaft_read_message` to open the exact `sourceRef` returned by search.
+4. Ask `liferaft_export_attachment` to use the attachment’s `sourceRef` from
+   the opened message and the approved folder ID from the first step.
+
+Check the file in the approved folder. Start again at search if the connection
+restarts or the selection expires. This four-turn replay recovered the exact
+fictional PDF with OpenCode v2.3.0 and local Qwen 2.5 3B. See the
+[packaged verification](verification.md#037-packaged-mac-agent-recovery) for
+the matched client results.
+
 ### Other local MCP clients
 
 Use the executable as the client's stdio command and `--mcp` as its argument. In Codex's TOML configuration, this has the usual form:
