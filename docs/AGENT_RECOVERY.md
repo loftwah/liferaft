@@ -45,7 +45,7 @@ For configuration-file setup, OpenCode v2 uses `mcp.servers`. Set
 }
 ```
 
-Follow the [current OpenCode MCP documentation](https://opencode.ai/docs/mcp-servers) if your installed version uses a different configuration format. The development verification exercises actual stdio protocol requests; it is not a claim that every OpenCode desktop/version combination has been tested.
+Follow the [current OpenCode MCP documentation](https://opencode.ai/docs/mcp-servers) if your installed version uses a different configuration format. Run a fictional search from the configured workspace to check the connection. With OpenCode v2.3.0, a workspace run reached Liferaft even when `opencode mcp list` showed no servers. Check the tool result and recovered file before relying on the model's answer.
 
 ### Other local MCP clients
 

@@ -85,6 +85,24 @@ reuses existing Rune indexes. No schema change or reindex is required.
 The DMG SHA-256 is
 `d8a006860b65cb0667c1bcabf2966eebc24a4d7eaca9bbcaa8009fd3b01eb97d`.
 
+## 0.3.7 packaged Mac agent recovery
+
+On arm64 macOS 26.6.2, the public [v0.3.7 DMG](https://github.com/loftwah/liferaft/releases/tag/v0.3.7)
+at `6ea008cc2300a738c4d4e02202a8464cafa29679` recovered a fictional invoice
+through Codex CLI 0.174.0. The local app indexed the MBOX and granted just that
+archive and one recovery folder. Codex listed, searched, read and recovered the
+609-byte PDF in 19.97 seconds. It matched the fixture byte for byte.
+
+A separate connection exported the exact 1,356-byte message, rejected an
+unapproved folder and refused further reads and exports after **Revoke access**.
+The MBOX remained byte-identical. The desktop preview still showed the same
+invoice, and cancelling **Recover invoice.pdf** returned focus to that button.
+
+OpenCode v2.3.0 loaded the displayed configuration and reached the packaged
+tools. The local Qwen 2.5 3B and Llama 3.2 3B runs failed to pass valid references
+into the export. Neither produced a file. The [replay receipt](https://github.com/loftwah/liferaft/issues/9)
+records the released hash, measured output and remaining client limits.
+
 ## 0.3.0 public Rune release
 
 13 November 2026, Melbourne. The public DMG targets Apple silicon and declares
