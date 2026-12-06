@@ -13,8 +13,8 @@
   color-scheme: light;
   --ink: #213946;
   --quiet: #4d6166;
-  --paper: #faf7ee;
-  --cream: #f1ece0;
+  --paper: #ffffff;
+  --help-surface: #f2f2f2;
   --blue: #dce8e8;
   --rule: #b6c2bf;
   font:
@@ -259,7 +259,7 @@ figcaption {
   background: var(--blue);
 }
 .help {
-  background: var(--cream);
+  background: var(--help-surface);
   border-block: 1px solid var(--rule);
 }
 .resources {
