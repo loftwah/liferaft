@@ -302,3 +302,18 @@ details p {
     gap: 3.2rem;
   }
 }
+
+.recovery-diagram {
+  margin: 1rem 0 0;
+}
+.recovery-diagram img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border-radius: 8px;
+}
+.recovery-diagram figcaption {
+  margin-block-start: .55rem;
+  font-size: .9rem;
+}
