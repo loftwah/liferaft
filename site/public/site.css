@@ -317,3 +317,9 @@ details p {
   margin-block-start: .55rem;
   font-size: .9rem;
 }
+.recovery-comparison {
+  margin-block-start: 1rem;
+}
+.recovery-comparison[open] {
+  padding-block-end: 1rem;
+}
