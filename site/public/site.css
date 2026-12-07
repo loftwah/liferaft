@@ -108,7 +108,6 @@ code {
 .site-header {
   min-height: 4.8rem;
   padding-block: 0.65rem;
-  border-bottom: 1px solid var(--rule);
 }
 .site-footer {
   min-height: 5rem;
@@ -182,7 +181,6 @@ figcaption {
 }
 .workflow {
   background: var(--blue);
-  border-block: 1px solid var(--rule);
 }
 .section-grid {
   display: grid;
@@ -209,7 +207,6 @@ figcaption {
 .steps li {
   position: relative;
   padding: 1rem 0 1rem 3.1rem;
-  border-top: 1px solid var(--rule);
   counter-increment: steps;
 }
 .steps li::before {
@@ -227,12 +224,6 @@ figcaption {
 .downloads,
 .resources {
   list-style: none;
-}
-.downloads li {
-  border-block-start: 1px solid var(--rule);
-}
-.downloads li:last-child {
-  border-block-end: 1px solid var(--rule);
 }
 .downloads a {
   display: flex;
@@ -260,7 +251,6 @@ figcaption {
 }
 .help {
   background: var(--help-surface);
-  border-block: 1px solid var(--rule);
 }
 .resources {
   margin-top: 1rem;
@@ -269,12 +259,6 @@ figcaption {
   display: inline-flex;
   align-items: center;
   min-height: 2.65rem;
-}
-details {
-  border-top: 1px solid var(--rule);
-}
-details:last-child {
-  border-bottom: 1px solid var(--rule);
 }
 summary {
   cursor: pointer;
