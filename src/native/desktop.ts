@@ -16,7 +16,7 @@ import {
   getArchiveRecoveryIdentity,
   sameSource
 } from '@shared/recovery-files'
-import { parseSearchInput } from '@shared/search'
+import { parseSearchInput, validateSearchDates } from '@shared/search'
 import { buildSafeFilename } from '@shared/filenames'
 import { isMboxSeparatorLine } from '@shared/mbox'
 
@@ -318,8 +318,9 @@ export async function runDesktop(dataPath: string) {
   async function searchIssue(archive: ArchiveSummary): Promise<string | null> {
     let indexedSource
     try {
-      indexedSource = getArchiveRecoveryIdentity(pool.getDatabase(archive))
-        .sourceSnapshot
+      indexedSource = getArchiveRecoveryIdentity(
+        pool.getDatabase(archive)
+      ).sourceSnapshot
     } catch {
       return 'Reindex the selected archive before searching.'
     }
@@ -403,6 +404,9 @@ export async function runDesktop(dataPath: string) {
           )
         }
         const parsed = parseSearchInput(input.text)
+        const dateFrom = parsed.filters.dateFrom ?? input.dateFrom
+        const dateTo = parsed.filters.dateTo ?? input.dateTo
+        validateSearchDates(dateFrom, dateTo)
         const hasAttachments =
           input.hasAttachments || Boolean(parsed.filters.hasAttachments)
         const rows =
@@ -422,8 +426,8 @@ export async function runDesktop(dataPath: string) {
                   sender: [input.sender, parsed.filters.sender]
                     .filter(Boolean)
                     .join(' '),
-                  dateFrom: parsed.filters.dateFrom ?? input.dateFrom,
-                  dateTo: parsed.filters.dateTo ?? input.dateTo
+                  dateFrom,
+                  dateTo
                 }
               })
         const changed = (await Promise.all(searchable.map(searchIssue))).find(

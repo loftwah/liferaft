@@ -10,7 +10,7 @@ fi
 
 version="$(node -p "require('./package.json').version")"
 node_version=24.22.1
-rune_revision=ea6ddf8f2c3cd476a3797caad7d77cbe04641d9c
+rune_revision=b32a1b13b0af2e6d0c27d1c3670ecd2e84497b93
 if [[ "$(bun --version)" != 1.4.4 || "$(node -p process.versions.node)" != "$node_version" ]]; then
   echo "Use Bun 1.4.4 and Node $node_version to package Liferaft." >&2
   exit 1

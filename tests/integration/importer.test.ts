@@ -119,3 +119,39 @@ test(
     }
   }
 )
+
+test('a separator split across read chunks preserves both message ranges', async () => {
+  const separator = 'From alice@example.test Thu Nov 12 00:00:00 2026\n'
+  const prefix = 'Subject: One\n\n>From the office\nFirst line\n'
+  const first =
+    prefix + 'a'.repeat(65536 - separator.length - prefix.length - 3) + '\n'
+  const second = 'Subject: Two\n\nFinal line without a newline'
+  const f = fixture(separator + first + separator + second)
+  try {
+    await importMboxFile(
+      f.job,
+      () => {},
+      () => false
+    )
+    const db = new Database(f.job.dbPath)
+    try {
+      const ranges = db
+        .prepare(
+          'SELECT mbox_offset_start, mbox_offset_end FROM messages ORDER BY mbox_offset_start'
+        )
+        .raw()
+        .all() as [number, number][]
+      assert.deepEqual(
+        ranges.map(([start, end]) =>
+          f.original.subarray(start, end).toString()
+        ),
+        [first, second]
+      )
+      assert.deepEqual(fs.readFileSync(f.job.sourcePath), f.original)
+    } finally {
+      db.close()
+    }
+  } finally {
+    fs.rmSync(f.directory, { recursive: true, force: true })
+  }
+})

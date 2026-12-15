@@ -74,7 +74,7 @@ pub struct Attachment {
     pub size_estimate: u64,
 }
 
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Reference {
     pub archive_id: String,

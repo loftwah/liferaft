@@ -38,7 +38,7 @@ export class MboxLineBuffer {
     this.size += part.length
   }
 
-  take(last = Buffer.alloc(0)): Buffer {
+  take(last: Buffer = Buffer.alloc(0)): Buffer {
     if (!this.size) return last
     this.append(last)
     const line = Buffer.concat(this.parts, this.size)

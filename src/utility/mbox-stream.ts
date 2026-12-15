@@ -270,7 +270,7 @@ async function streamMbox(
         'A message exceeds the 64 MiB indexing limit. Split or remove that message from a separate copy of the archive.'
       )
     }
-    currentBuffers.push(Buffer.from(line))
+    currentBuffers.push(line)
   }
   let currentStartOffset = 0
   let currentOpen = false
@@ -280,12 +280,24 @@ async function streamMbox(
     const chunkOffset = bytesProcessed
     bytesProcessed += chunk.length
 
+    // Keep complete body lines together. Only a separator or a split line
+    // needs its own slice. The source range stream owns immutable chunks.
+    let runStart = 0
     let lineStart = 0
     for (
       let index = chunk.indexOf(0x0a);
       index !== -1;
       index = chunk.indexOf(0x0a, lineStart)
     ) {
+      if (!buffered.length && chunk[lineStart] !== 0x46) {
+        lineStart = index + 1
+        continue
+      }
+      if (runStart < lineStart) {
+        currentOpen = true
+        append(chunk.subarray(runStart, lineStart))
+      }
+      runStart = index + 1
       const lineOffset = chunkOffset + lineStart - buffered.length
       const line = buffered.take(chunk.subarray(lineStart, index + 1))
 
@@ -314,6 +326,10 @@ async function streamMbox(
       lineStart = index + 1
     }
 
+    if (runStart < lineStart) {
+      currentOpen = true
+      append(chunk.subarray(runStart, lineStart))
+    }
     buffered.append(chunk.subarray(lineStart))
     if (currentBytes + buffered.length > MAX_INDEXED_MESSAGE_BYTES) {
       throw new Error(

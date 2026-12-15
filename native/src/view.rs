@@ -35,18 +35,20 @@ fn control_surface(solid: bool) -> Color {
 }
 
 fn label(value: impl Into<String>) -> El {
-    text(value).font(type_::LABEL).color(muted())
+    text(value.into()).font(type_::LABEL).color(muted())
 }
 
 fn body(value: impl Into<String>) -> El {
-    text(value)
+    text(value.into())
         .font(TextStyle::new(14.0, 400.0).lh(22.0))
         .color(navy())
         .wrap_anywhere()
 }
 
 fn title(value: impl Into<String>, size: f32) -> El {
-    text(value).font(TextStyle::new(size, 650.0)).color(navy())
+    text(value.into())
+        .font(TextStyle::new(size, 650.0))
+        .color(navy())
 }
 
 fn heading(value: impl Into<String>, size: f32, level: u32) -> El {
@@ -97,7 +99,7 @@ fn button(
     if active {
         control = control
             .hover(if primary { navy() } else { blue() })
-            .on_press_tx(action);
+            .on_press(action);
     }
     control
 }
@@ -128,7 +130,7 @@ fn check(
         )
         .child(body(caption));
     if active {
-        control = control.on_press_tx(action);
+        control = control.on_press(action);
     }
     control
 }
@@ -200,7 +202,7 @@ fn archive_row(
     if active {
         item = item
             .hover(blue())
-            .on_press_tx(move |s: &mut State, tx| s.choose_archive(id.clone(), tx));
+            .on_press(move |s: &mut State, tx: &mut Tx| s.choose_archive(id.clone(), tx));
     }
     item
 }
@@ -461,7 +463,7 @@ fn result_row(s: &State, index: usize) -> El {
         ))
         .focusable(true)
         .focus_ring(2.0, -2.0, accent())
-        .on_press_tx(move |s: &mut State, tx| s.select(&id, tx))
+        .on_press(move |s: &mut State, tx: &mut Tx| s.select(&id, tx))
         .child(
             col()
                 .grow(1.0)
@@ -813,7 +815,7 @@ pub fn view(s: &State, _: &mut Cx<State>) -> El {
             s.ready() && !s.access_open,
             false,
             move |s, _| {
-                s.notice = "Stopping the local index…".into();
+                s.indexing_notice = "Stopping the local index…".into();
                 s.request(Pending::Change, json!({"op":"cancelImport","archiveId":id}));
             },
         )
@@ -872,7 +874,7 @@ pub fn view(s: &State, _: &mut Cx<State>) -> El {
     if s.access_open {
         root = root.child(access_panel(s));
     } else {
-        let search_bar = row()
+        let mut search_bar = row()
             .h(56.0)
             .w_full()
             .px(12.0)
@@ -904,6 +906,18 @@ pub fn view(s: &State, _: &mut Cx<State>) -> El {
                 )
                 .h(40.0),
             );
+        if s.has_filters() {
+            search_bar = search_bar.child(
+                button(
+                    "clear-filters",
+                    "Clear filters",
+                    s.ready(),
+                    false,
+                    State::clear_filters,
+                )
+                .h(40.0),
+            );
+        }
         root = root.child(search_bar).child(separator());
         if s.filters {
             root = root
@@ -973,10 +987,14 @@ pub fn view(s: &State, _: &mut Cx<State>) -> El {
         s.error.as_str()
     } else if matches!(s.pending, Some(Pending::Recover)) {
         "Recovering a copy…"
-    } else if s.notice.is_empty() {
-        "Original archives are opened read-only."
-    } else {
+    } else if !s.catalogue_error.is_empty() {
+        s.catalogue_error.as_str()
+    } else if !s.notice.is_empty() {
         s.notice.as_str()
+    } else if !s.indexing_notice.is_empty() {
+        s.indexing_notice.as_str()
+    } else {
+        "Original archives are opened read-only."
     };
     root.child(separator()).child(
         row()
@@ -989,7 +1007,7 @@ pub fn view(s: &State, _: &mut Cx<State>) -> El {
             .child(
                 text(status)
                     .font(type_::LABEL)
-                    .color(if s.error.is_empty() {
+                    .color(if s.error.is_empty() && s.catalogue_error.is_empty() {
                         muted()
                     } else {
                         colour("#863d2d")

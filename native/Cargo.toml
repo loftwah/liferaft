@@ -1,21 +1,22 @@
 [package]
 name = "liferaft"
-version = "0.3.7"
+version = "0.4.0"
 edition = "2024"
 license = "MIT"
 
 [dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "ea6ddf8f2c3cd476a3797caad7d77cbe04641d9c", default-features = false, features = ["accessibility", "embedded-fonts", "metal-backend", "native-file-dialog"] }
+rune = { git = "https://github.com/anomalyco/rune", rev = "b32a1b13b0af2e6d0c27d1c3670ecd2e84497b93", default-features = false, features = ["accessibility", "embedded-fonts", "metal-backend", "native-file-dialog", "png", "metal-wgsl-compiler", "wgpu-metal-fallback"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 fs2 = "0.4"
 libc = "0.2"
 
 [patch.crates-io]
-wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "ea6ddf8f2c3cd476a3797caad7d77cbe04641d9c" }
-winit = { git = "https://github.com/anomalyco/rune", rev = "ea6ddf8f2c3cd476a3797caad7d77cbe04641d9c" }
-parley_engine = { git = "https://github.com/anomalyco/rune", rev = "ea6ddf8f2c3cd476a3797caad7d77cbe04641d9c" }
-accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "ea6ddf8f2c3cd476a3797caad7d77cbe04641d9c" }
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "b32a1b13b0af2e6d0c27d1c3670ecd2e84497b93" }
+wgpu = { git = "https://github.com/anomalyco/rune", rev = "b32a1b13b0af2e6d0c27d1c3670ecd2e84497b93" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "b32a1b13b0af2e6d0c27d1c3670ecd2e84497b93" }
+winit = { git = "https://github.com/anomalyco/rune", rev = "b32a1b13b0af2e6d0c27d1c3670ecd2e84497b93" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "b32a1b13b0af2e6d0c27d1c3670ecd2e84497b93" }
 
 [profile.dev]
 debug = 0

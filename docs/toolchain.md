@@ -13,7 +13,10 @@ The development binary uses Node from PATH. For fixture work, set
 macOS launch uses the existing Liferaft Application Support directory.
 
 Use the [two-minute verification and release budget](../AGENTS.md#completion-and-release-evidence).
-Run a focused check for the change. `bun run test` runs the focused unit suite,
+Run a focused check for the change. For Rune, run `bun run test:ui` twice
+to separate compilation time from a warm run. The tests drive the desktop view
+with an in-memory pipe. Use the packaged engine for file and protocol checks.
+`bun run test` runs the focused unit suite,
 and `bun run test:integration` checks the real Node recovery paths.
 `bun run check` runs both when the change warrants them. Run formatting,
 typechecking or `cargo test --locked` from `native/` only when relevant.

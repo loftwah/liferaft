@@ -219,3 +219,19 @@ fn exchange(
         }
     }
 }
+
+#[cfg(test)]
+pub fn test_pipe() -> (Engine, Receiver<Value>, SyncSender<Result<Value, String>>) {
+    let (send, requests) = mpsc::sync_channel(1);
+    let (answers, receive) = mpsc::sync_channel(1);
+    (
+        Engine {
+            send: Some(send),
+            receive,
+            worker: None,
+            stdin: Arc::new(Mutex::new(None)),
+        },
+        requests,
+        answers,
+    )
+}

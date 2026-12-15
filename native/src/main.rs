@@ -1,5 +1,7 @@
 mod engine;
 mod model;
+#[cfg(test)]
+mod ui_tests;
 mod view;
 
 use std::collections::BTreeSet;
@@ -32,6 +34,8 @@ struct State {
     icon: Option<rune::Image>,
     pending: Option<Pending>,
     notice: String,
+    indexing_notice: String,
+    catalogue_error: String,
     error: String,
     archives: Vec<Archive>,
     archive: Option<String>,
@@ -82,7 +86,10 @@ impl State {
             .as_ref()
             .is_some_and(|engine| engine.request(request))
         {
-            self.error.clear();
+            if !matches!(kind, Pending::Archives) {
+                self.error.clear();
+                self.notice.clear();
+            }
             self.pending = Some(kind);
         } else {
             self.error = "The recovery engine stopped. Reopen Liferaft to continue.".into();
@@ -94,6 +101,7 @@ impl State {
     }
 
     fn clear_results(&mut self) {
+        self.searched = false;
         self.results.clear();
         self.result_revision += 1;
         self.selected = None;
@@ -111,13 +119,44 @@ impl State {
         self.search(tx);
     }
 
+    fn has_filters(&self) -> bool {
+        self.has_attachments
+            || self.prefer_attachments
+            || [&self.sender, &self.after, &self.before]
+                .iter()
+                .any(|field| !field.text.trim().is_empty())
+    }
+
+    fn clear_filters(&mut self, tx: &mut Tx) {
+        if !self.ready() {
+            return;
+        }
+        self.sender = TextEdit::default();
+        self.after = TextEdit::default();
+        self.before = TextEdit::default();
+        self.has_attachments = false;
+        self.prefer_attachments = false;
+        self.search(tx);
+        tx.focus("query", true);
+    }
+
     fn search(&mut self, tx: &mut Tx) {
         if !self.ready() {
             return;
         }
         self.clear_results();
-        self.searched = false;
         tx.scroll_to_instant("result-scroll", 0.0, 0.0);
+        if self.query.text.chars().count() > 500 {
+            self.error = "Shorten the search to 500 characters or fewer.".into();
+            tx.focus("query", true);
+            return;
+        }
+        if self.sender.text.chars().count() > 120 {
+            self.error = "Shorten the sender to 120 characters or fewer.".into();
+            self.filters = true;
+            tx.focus("sender", true);
+            return;
+        }
         let Some(after) = date_filter(&self.after.text) else {
             self.error = "Enter the start date as YYYY-MM-DD.".into();
             return;
@@ -130,9 +169,9 @@ impl State {
             Pending::Search,
             json!({
                 "op":"search",
-                "text": limit(&self.query.text, 500),
+                "text": self.query.text,
                 "archiveId":self.archive,
-                "sender":limit(&self.sender.text, 120),
+                "sender":self.sender.text,
                 "dateFrom":after,
                 "dateTo":before,
                 "hasAttachments":self.has_attachments,
@@ -169,7 +208,7 @@ impl State {
             |s: &mut Self, result, _tx| {
                 s.focus_after = Some("import".into());
                 s.with_path(result, |s, path| {
-                    s.notice = "Starting the local index…".into();
+                    s.indexing_notice = "Starting the local index…".into();
                     s.request(Pending::Change, json!({"op":"import","sourcePath":path}));
                 });
             },
@@ -300,6 +339,7 @@ impl State {
             Pending::Archives => {
                 let was_indexing = self.archives.iter().any(|a| a.status == "indexing");
                 self.archives = decode(data)?;
+                self.catalogue_error.clear();
                 let indexing = self.archives.iter().any(|a| a.status == "indexing");
                 if self
                     .archive
@@ -307,11 +347,14 @@ impl State {
                     .is_some_and(|id| !self.archives.iter().any(|a| &a.id == id))
                 {
                     self.archive = None;
+                    self.remove_confirm = false;
+                    self.clear_results();
                 }
-                if was_indexing && !indexing {
-                    self.notice = "Indexing finished. Review the archive status.".into();
+                if !indexing && (was_indexing || !self.indexing_notice.is_empty()) {
+                    self.indexing_notice = "Indexing finished. Review the archive status.".into();
                 } else if indexing {
-                    self.notice = "Indexing locally. The source archive is open read-only.".into();
+                    self.indexing_notice =
+                        "Indexing locally. The source archive is open read-only.".into();
                 }
             }
             Pending::Change => self.refresh = true,
@@ -323,7 +366,20 @@ impl State {
                 self.result_revision += 1;
                 self.searched = true;
             }
-            Pending::Preview => self.preview = Some(decode(data)?),
+            Pending::Preview => {
+                let message: Preview = decode(data)?;
+                let selected = self
+                    .results
+                    .iter()
+                    .find(|row| Some(&row.result_id) == self.selected.as_ref());
+                if selected.map(Reference::from) != Some(Reference::from(&message)) {
+                    self.clear_results();
+                    return Err(
+                        "The message no longer matches the search result. Search again.".into(),
+                    );
+                }
+                self.preview = Some(message);
+            }
             Pending::Recover => {
                 let receipt: Receipt = decode(data)?;
                 let files = receipt.paths.unwrap_or_default();
@@ -376,10 +432,6 @@ fn date_filter(text: &str) -> Option<&str> {
     (text.is_empty() || valid).then_some(text)
 }
 
-fn limit(text: &str, chars: usize) -> String {
-    text.chars().take(chars).collect()
-}
-
 fn setup(state: &mut State, waker: Waker) {
     if let Ok(data) = engine::data_path() {
         let prefs = Prefs::at(data.join("appearance.json"));
@@ -404,8 +456,17 @@ fn poll(state: &mut State, clock: f64, tx: &mut Tx) -> bool {
         match engine.result() {
             Ok(Some(response)) => {
                 if let Some(kind) = state.pending.take() {
+                    let listing = matches!(kind, Pending::Archives);
+                    let changing = matches!(kind, Pending::Change);
                     if let Err(error) = response.and_then(|data| state.apply(kind, data)) {
-                        state.error = error;
+                        if listing {
+                            state.catalogue_error = error;
+                        } else {
+                            if changing {
+                                state.indexing_notice.clear();
+                            }
+                            state.error = error;
+                        }
                     }
                 }
                 changed = true;

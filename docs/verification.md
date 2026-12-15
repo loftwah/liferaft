@@ -1,5 +1,22 @@
 # Liferaft verification
 
+## 0.4.0 Rune and mailbox scanning
+
+On 15 December 2026, macOS 26.6.2 arm64, a warm `bun run test:ui`
+took 0.80 seconds, including 0.36 seconds for nine tests. The tests use
+Rune b32a1b13 and an in-memory engine pipe. The filter test clicks the
+controls at 1060 × 670 and 1320 × 830. Native dialogs, GPU rendering and
+VoiceOver require separate checks.
+
+On Node 24.22.1 the scanner alone took a median 8.1 ms against 60.0 ms
+on a083f51. Each implementation scanned the same in-memory 16 MiB body
+six times in alternating order, in 64 KiB chunks. Each line contained
+63 ASCII letters and a newline. The output matched the original body
+on every run. This excludes disk reads, MIME parsing and indexing.
+The importer regression splits a separator across a read boundary and
+checks both stored message ranges against the source.
+
+
 ## 0.3.5 long-line import comparison
 
 1 December 2026, Melbourne. The source importer on Node 24.22.1 and

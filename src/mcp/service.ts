@@ -1,7 +1,11 @@
 import path from 'node:path'
 import { createHash, createHmac, randomBytes } from 'node:crypto'
 import type { ArchiveSummary, SearchResultRow } from '@shared/contracts'
-import { parseSearchInput } from '@shared/search'
+import {
+  parseSearchInput,
+  SearchDateError,
+  validateSearchDates
+} from '@shared/search'
 import { buildSafeFilename } from '@shared/filenames'
 import {
   captureSourceSnapshot,
@@ -157,10 +161,14 @@ export class AgentRecoveryService {
       contexts.set(id, await this.context(id, grant))
     }
 
-    const parsed = parseSearchInput(input.query)
-    const hasAttachments = input.hasAttachments || parsed.filters.hasAttachments
     let rows: SearchResultRow[]
     try {
+      const parsed = parseSearchInput(input.query)
+      const hasAttachments =
+        input.hasAttachments || parsed.filters.hasAttachments
+      const dateFrom = input.dateFrom ?? parsed.filters.dateFrom ?? ''
+      const dateTo = input.dateTo ?? parsed.filters.dateTo ?? ''
+      validateSearchDates(dateFrom, dateTo)
       rows = this.services.search.search({
         text: parsed.text,
         filters: {
@@ -168,13 +176,16 @@ export class AgentRecoveryService {
           archiveIds: [...contexts.keys()],
           sender: input.sender ?? parsed.filters.sender ?? '',
           hasAttachments: Boolean(hasAttachments),
-          dateFrom: input.dateFrom ?? parsed.filters.dateFrom ?? '',
-          dateTo: input.dateTo ?? parsed.filters.dateTo ?? ''
+          dateFrom,
+          dateTo
         },
         preferAttachments: Boolean(hasAttachments),
         limit: limit + 1
       })
-    } catch {
+    } catch (error) {
+      if (error instanceof SearchDateError) {
+        throw new AgentRecoveryError('invalid_input', error.message)
+      }
       throw new AgentRecoveryError(
         'search_failed',
         'Search could not read an approved index. Open Liferaft and check or rebuild it; this is not a no-matches result.'

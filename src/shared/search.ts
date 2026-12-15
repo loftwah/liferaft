@@ -45,7 +45,9 @@ export interface ParsedSearchInput {
 export function buildFtsMatchQuery(input: string): string | null {
   const tokens = [...input.matchAll(TOKEN_PATTERN)].flatMap((match) => {
     const terms = sanitizeSearchToken(match[1] ?? match[2] ?? '')
-    return match[1] !== undefined && terms.length > 0 ? [terms.join(' ')] : terms
+    return match[1] !== undefined && terms.length > 0
+      ? [terms.join(' ')]
+      : terms
   })
 
   if (tokens.length === 0) {
@@ -90,20 +92,11 @@ export function parseSearchInput(input: string): ParsedSearchInput {
       continue
     }
 
-    if (key === 'after') {
-      const normalized = normalizeDateToken(rawValue)
-      if (normalized) {
-        filters.dateFrom = normalized
-        continue
-      }
-    }
-
-    if (key === 'before') {
-      const normalized = normalizeDateToken(rawValue)
-      if (normalized) {
-        filters.dateTo = shiftLocalDate(normalized, -1)
-        continue
-      }
+    if (key === 'after' || key === 'before') {
+      requireDate(rawValue)
+      if (key === 'after') filters.dateFrom = rawValue
+      else filters.dateTo = previousDate(rawValue)
+      continue
     }
 
     if (key === 'filename') {
@@ -194,22 +187,33 @@ function joinSearchFragments(
   return `${current} ${incoming}`.trim()
 }
 
-function normalizeDateToken(value: string): string | null {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null
+export class SearchDateError extends Error {}
+
+function requireDate(value: string) {
+  const date = new Date(`${value}T00:00:00Z`)
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+    !Number.isFinite(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== value
+  ) {
+    throw new SearchDateError('Use a valid calendar date in YYYY-MM-DD format.')
+  }
 }
 
-function shiftLocalDate(value: string, days: number): string {
-  const candidate = new Date(`${value}T12:00:00.000`)
-  if (Number.isNaN(candidate.getTime())) {
-    return value
-  }
+function previousDate(value: string): string {
+  const date = new Date(`${value}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() - 1)
+  return date.toISOString().slice(0, 10)
+}
 
-  candidate.setDate(candidate.getDate() + days)
-  return [
-    candidate.getFullYear(),
-    String(candidate.getMonth() + 1).padStart(2, '0'),
-    String(candidate.getDate()).padStart(2, '0')
-  ].join('-')
+export function validateSearchDates(from: string, to: string) {
+  if (from) requireDate(from)
+  if (to) requireDate(to)
+  if (from && to && from > to) {
+    throw new SearchDateError(
+      'The end date is earlier than the start date. Check both dates.'
+    )
+  }
 }
 
 function localDateToIsoBoundary(

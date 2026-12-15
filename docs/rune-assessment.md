@@ -4,9 +4,9 @@ The owner authorised a complete native Rune replacement in [#12](https://github.
 The earlier assessment of embedding Rune WebAssembly inside the Electron
 renderer remains in Git history. Native Rune removes that renderer boundary.
 
-Liferaft pins [Rune ea6ddf8f](https://github.com/anomalyco/rune/tree/ea6ddf8f2c3cd476a3797caad7d77cbe04641d9c)
+Liferaft pins [Rune b32a1b13](https://github.com/anomalyco/rune/tree/b32a1b13b0af2e6d0c27d1c3670ecd2e84497b93)
 and Rust 1.99.1. The application Cargo manifest applies Rune’s consuming-workspace
-patches for wgpu-hal, winit, Parley and Windows AccessKit. Rune owns the desktop
+patches for wgpu, wgpu-hal, naga, winit and Parley. Rune owns the desktop
 window, native file and folder dialogs, indexed virtual rows, keyboard input,
 selectable text and accessibility tree.
 

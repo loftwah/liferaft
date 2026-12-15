@@ -249,6 +249,11 @@ test('native SQLite and stdio recover Alice’s PDF, reject scope expansion and 
     const listed = await client.call('liferaft_list_archives')
     assert.equal((listed.structuredContent.archives as unknown[]).length, 1)
     assert.ok(!JSON.stringify(listed).includes(f.sourcePath))
+    const invalid = await client.call('liferaft_search', {
+      query: 'invoice before:2026-02-30'
+    })
+    assert.equal(invalid.isError, true)
+    assert.match(JSON.stringify(invalid), /calendar date/)
     const excluded = await client.call('liferaft_search', {
       query: 'filename:invoice filetype:pdf after:2020-01-01',
       dateFrom: '2026-11-13'

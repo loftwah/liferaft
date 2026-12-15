@@ -160,6 +160,19 @@ test(
         null
       )
       await waitForIndex()
+      assert.match(
+        (await search('after:2026-02-29')).error ?? '',
+        /calendar date/
+      )
+      assert.match(
+        (await search('after:2026-11-12 before:2026-11-12')).error ?? '',
+        /earlier/
+      )
+      assert.equal(
+        (await search('kelp after:2024-02-29 before:2026-11-13')).result?.rows
+          .length,
+        1
+      )
       const hit = (await search('from:Test kelp')).result?.rows[0]
       assert.ok(hit)
       assert.equal(hit.subject, 'HTML-only order')

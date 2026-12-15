@@ -1,6 +1,6 @@
 {
   "name": "liferaft",
-  "version": "0.3.7",
+  "version": "0.4.0",
   "private": true,
   "productName": "Liferaft",
   "description": "Local, read-only desktop app for indexing and recovering messages and attachments from large MBOX archives.",
@@ -18,17 +18,18 @@
     "dist": "bash scripts/package-macos.sh",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "test:ui": "cd native && cargo test --locked",
     "test": "bun test tests/*.test.ts",
     "test:integration": "bun run build:engine && node --import tsx --test tests/integration/*.test.ts",
     "typecheck": "tsc --noEmit",
     "check": "bun run test && bun run test:integration"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "2.4.0",
-    "better-sqlite3": "13.1.1",
+    "@modelcontextprotocol/server": "2.5.0",
+    "better-sqlite3": "13.2.0",
     "html-to-text": "10.0.1",
-    "libmime": "5.6.4",
-    "mailparser": "3.14.3",
+    "libmime": "5.6.5",
+    "mailparser": "3.15.5",
     "mime-types": "3.0.2",
     "sanitize-filename": "1.6.5",
     "zod": "4.6.7"
@@ -37,8 +38,8 @@
     "@types/better-sqlite3": "9.6.0",
     "@types/mime-types": "3.0.1",
     "bun-types": "1.4.4",
-    "prettier": "3.10.1",
-    "tsx": "4.23.15",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
     "typescript": "7.0.2"
   },
   "packageManager": "bun@1.4.4",
