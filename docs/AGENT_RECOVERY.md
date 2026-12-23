@@ -103,6 +103,18 @@ fields when you want those values to take precedence over query shortcuts.
 
 Search returns at most 25 results; a capped response asks the agent to narrow the query or archive selection. Message preview reads at most 8 MiB of source and returns at most 12,000 body characters plus 50 attachment descriptions. Large-message previews report their limit; selected attachment recovery remains streamed and is limited to 256 MiB of encoded source per operation. Normal desktop recovery has its own limits.
 
+## When an expected message is missing
+
+Check the archive status with `liferaft_list_archives`. If indexing was
+cancelled, restart indexing in Liferaft and wait for it to finish. The index
+is rebuilt from the original. Search again for a fresh reference.
+
+For a ready archive, check the filters sent alongside the query. For example,
+an invoice dated 12 November 2026 matches `after:2020-01-01`, but a separate
+`dateFrom` of 13 November 2026 rules it out. If that field was accidental,
+remove it and repeat the same query within the approved archive. Confirm
+the sender and attachment before exporting. Leave the grant unchanged.
+
 ## Export outcomes
 
 Exports use a sanitised filename and an identity suffix so retries target the same file. Publication is atomic and never overwrites an existing path. The server validates the selected folder's identity again before publication and rejects replaced folders or symlink escapes. Original archives and local indexes are protected.

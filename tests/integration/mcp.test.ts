@@ -17,7 +17,7 @@ const serverPath = fileURLToPath(
 )
 const invoice = fictionalInvoicePdf()
 
-async function prepareFixture(t: TestContext) {
+async function prepareFixture(t: TestContext, interrupt = false) {
   const directory = fs.mkdtempSync(
     path.join(os.tmpdir(), 'liferaft-mcp-native-')
   )
@@ -30,6 +30,23 @@ async function prepareFixture(t: TestContext) {
   fs.writeFileSync(sourcePath, original)
   const catalog = new CatalogStore({ baseDir: dataPath })
   const dbPath = catalog.getArchiveDbPath('archive-one')
+  if (interrupt) {
+    let polls = 0
+    await assert.rejects(
+      importMboxFile(
+        {
+          archiveId: 'archive-one',
+          archiveName: 'fictional.mbox',
+          sourcePath,
+          dbPath
+        },
+        () => {},
+        () => ++polls > 1
+      ),
+      /cancelled/
+    )
+    assert.deepEqual(fs.readFileSync(sourcePath), original)
+  }
   const summary = await importMboxFile(
     {
       archiveId: 'archive-one',
@@ -40,6 +57,7 @@ async function prepareFixture(t: TestContext) {
     () => {},
     () => false
   )
+  assert.deepEqual(summary, { messageCount: 1, attachmentCount: 1 })
   catalog.upsertArchive({
     id: 'archive-one',
     name: 'fictional.mbox',
@@ -106,6 +124,15 @@ class WireClient {
     const argumentsOverride = z
       .array(z.string())
       .parse(JSON.parse(process.env.LIFERAFT_TEST_MCP_ARGS ?? '["--mcp"]'))
+    if (
+      !executable &&
+      !pauseExport &&
+      !fs.existsSync('out/native/engine.mjs')
+    ) {
+      throw new Error(
+        'Missing recovery engine. Run bun run build:engine before the stdio test.'
+      )
+    }
     this.child = spawn(
       executable ?? process.execPath,
       executable
@@ -237,7 +264,7 @@ class WireClient {
 }
 
 test('native SQLite and stdio recover Alice’s PDF, reject scope expansion and observe revocation', async (t) => {
-  const f = await prepareFixture(t)
+  const f = await prepareFixture(t, true)
   await using client = new WireClient(f.dataPath)
   await client.initialise('2025-11-25')
   const tools = await client.request('tools/list')
@@ -259,12 +286,19 @@ test('native SQLite and stdio recover Alice’s PDF, reject scope expansion and 
   })
   assert.equal(excluded.isError, undefined)
   assert.deepEqual(excluded.structuredContent.results, [])
+  // Keep the same query. Only the separate date field excluded Alice’s mail.
   const found = await client.call('liferaft_search', {
+    query: 'filename:invoice filetype:pdf after:2020-01-01'
+  })
+  assert.equal(found.isError, undefined)
+  const matches = references.parse(found.structuredContent.results)
+  assert.equal(matches.length, 1)
+  const [match] = matches
+  const exact = await client.call('liferaft_search', {
     query: 'filename:"invoice.pdf" filetype:pdf',
     sender: 'alice'
   })
-  assert.equal(found.isError, undefined)
-  const [match] = references.parse(found.structuredContent.results)
+  assert.equal(references.parse(exact.structuredContent.results).length, 1)
   const read = await client.call('liferaft_read_message', {
     sourceRef: match.sourceRef
   })
