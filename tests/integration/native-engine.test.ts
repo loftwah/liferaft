@@ -17,7 +17,10 @@ import { fictionalInvoiceMbox, fictionalInvoicePdf } from '../fixtures/invoice'
 
 type Archive = { id: string; status: string; needsReindex: boolean }
 type Response<T> = { result?: T; error?: string }
-const enginePath = process.env.LIFERAFT_TEST_ENGINE ?? 'out/native/engine.mjs'
+const enginePath =
+  process.env.LIFERAFT_TEST_ENGINE ??
+  process.env.LIFERAFT_CHECK_ENGINE ??
+  'out/native/engine.mjs'
 
 test(
   'native pipe keeps catalogue identities and recovers exact bytes with a passive HTML preview',

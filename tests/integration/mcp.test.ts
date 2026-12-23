@@ -118,17 +118,14 @@ class WireClient {
   readonly child: ChildProcessWithoutNullStreams
 
   constructor(dataPath: string, pauseExport = false) {
+    const engine = process.env.LIFERAFT_CHECK_ENGINE ?? 'out/native/engine.mjs'
     const executable = pauseExport
       ? undefined
       : process.env.LIFERAFT_TEST_MCP_EXECUTABLE
     const argumentsOverride = z
       .array(z.string())
       .parse(JSON.parse(process.env.LIFERAFT_TEST_MCP_ARGS ?? '["--mcp"]'))
-    if (
-      !executable &&
-      !pauseExport &&
-      !fs.existsSync('out/native/engine.mjs')
-    ) {
+    if (!executable && !pauseExport && !fs.existsSync(engine)) {
       throw new Error(
         'Missing recovery engine. Run bun run build:engine before the stdio test.'
       )
@@ -139,7 +136,7 @@ class WireClient {
         ? argumentsOverride
         : pauseExport
           ? ['--import', 'tsx', serverPath, dataPath]
-          : ['out/native/engine.mjs', '--mcp', dataPath],
+          : [engine, '--mcp', dataPath],
       {
         stdio: ['pipe', 'pipe', 'pipe'],
         env: { ...process.env, LIFERAFT_DATA_DIR: dataPath }

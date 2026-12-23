@@ -119,3 +119,34 @@ that need a decision on the relevant issue and continue independent work.
 For MCP tests, register synthetic fixture cleanup before setup. Decode the
 reply before trusting a recovery path and wait for stdio to drain on close.
 See [Checking the recovery client](docs/verification.md#checking-the-recovery-client).
+
+### Test storage and recovery
+
+Run checks through the package scripts. `bun run check`, `test`, `test:integration`,
+`test:ui` and `dist` reserve space and own their child processes and temporary files.
+For a quiet website check, install the site dependencies and run
+`bun run test:site 4633` from the root with a free port. Use HTTPS and the
+canonical Host header. Stop it with Ctrl+C. It times out after two minutes.
+Keep browser checks headless with audio muted from startup. The local recovery
+tests use pipes and synthetic files. They never need an open desktop or player.
+
+Use `bun run runs:inspect` for the private plan, `bun run runs:apply` to reconcile
+abandoned checks and `bun run runs:check` to verify it. The next run also
+reconciles automatically. A surviving process group with no matching owner
+needs investigation. Never kill a group from a saved number. Exercise interrupted
+cleanup with `bun run test:runner`.
+
+All checkouts share private receipts in `~/.liferaft-checks`. The last ten
+successes and three failures expire after seven days. No test output, mail or
+screenshots go into receipts. A recovery check sampled about 1.3 MiB of
+scratch. Allow 128 MiB per check and 1 GiB for packaging, keeping another
+1 GiB free. The limits are 2 GiB per project and 8 GiB across known routine
+output roots in local Git worktrees under the current repository and
+`~/gits`. Other projects are measured only. Keep release and verification
+evidence within 4 GiB and investigations under `output/pinned` within 1 GiB.
+Give each pin an owner, reason and review date. Preserve protected evidence
+when a limit is reached and resolve the conflict before capturing more.
+
+Check other worktrees for open PRs, unique commits, equivalent merged changes,
+untracked and ignored material and active users before retiring a finished
+checkout with Git. The check runner never removes worktrees or installed apps.
