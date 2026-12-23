@@ -1,0 +1,41 @@
+namespace scan
+
+// Only offsets leave this process. The caller owns the archive and the limit.
+pub fn main() -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let chunk = std.bytes.Bytes.new()
+    let offset: u64 = 0
+    let start: u64 = 0
+    let line: u64 = 0
+    let open = false
+    let separator = true
+    let prefix = b"From "
+    std.sys.Stdio.write_out("mbox/1\n")?
+    while true {
+        chunk.clear()
+        let n = std.sys.Stdio.read_in(mut chunk)?
+        if n == 0 { break }
+        let bytes = chunk.view_of()
+        let at: u64 = 0
+        while at < n {
+            let end = std.bytes.find_byte(bytes, at, n, '\n')
+            while separator && offset - line < 5 && at < end {
+                if bytes[at] != prefix[offset - line] { separator = false }
+                at += 1
+                offset += 1
+            }
+            offset += end - at
+            if end == n { break }
+            if separator && offset - line >= 5 {
+                if open { std.sys.Stdio.write_out("$start ${line - start}\n")? }
+                start = offset + 1
+            }
+            open = true
+            offset += 1
+            line = offset
+            separator = true
+            at = end + 1
+        }
+    }
+    if offset > start { std.sys.Stdio.write_out("$start ${offset - start}\n")? }
+    0
+}

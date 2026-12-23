@@ -1,0 +1,5 @@
+Package {
+    name: "scan"
+    version: "0.1.0"
+    entry: "scan.main"
+}
