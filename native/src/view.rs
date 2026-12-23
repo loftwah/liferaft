@@ -404,13 +404,24 @@ fn results(s: &State) -> El {
         let message = if busy {
             "Looking for matches…"
         } else if s.searched {
-            "No matches. Change the search or clear a filter."
+            "No matches. Try a shorter search or clear a filter."
         } else if s.archives.is_empty() {
             "Add an MBOX archive to search its messages and attachments."
         } else {
             "Enter a search or select an archive to browse its messages."
         };
-        pane = pane.child(col().padding(16.0).child(body(message)));
+        let mut guidance = col().padding(16.0).gap(10.0);
+        if s.searched && !busy {
+            if let Some(image) = &s.icon {
+                guidance = guidance.child(
+                    el().key("no-match-mark")
+                        .size(36.0, 36.0)
+                        .a11y_hidden()
+                        .pixels(image.pixels()),
+                );
+            }
+        }
+        pane = pane.child(guidance.child(body(message)));
     } else {
         pane = pane.child(scroll(
             "result-scroll",
@@ -801,7 +812,7 @@ fn access_panel(s: &State) -> El {
 }
 
 pub fn view(s: &State, _: &mut Cx<State>) -> El {
-    let icon = el().size(30.0, 30.0).a11y_hidden();
+    let icon = el().key("header-mark").size(30.0, 30.0).a11y_hidden();
     let icon = if let Some(image) = &s.icon {
         icon.pixels(image.pixels())
     } else {

@@ -39,7 +39,7 @@ test(
         'Date: Thu, 12 Nov 2026 00:00:00 +0000',
         'Content-Type: text/html; charset=utf-8',
         '',
-        '<p>Fictional kelp delivery.</p><script>NeverRender</script><img src="https://example.test/pixel">',
+        '<p>Fictional kelp delivery. Invoice reminder.</p><script>NeverRender</script><img src="https://example.test/pixel">',
         ''
       ].join('\r\n')
     )
@@ -197,6 +197,18 @@ test(
         (await search('filename:"invoice.pdf" filetype:.PDF from:Alice')).result
           ?.rows[0]?.attachmentFilename,
         'invoice.pdf'
+      )
+      const messages = (await search('invoice')).result?.rows
+      assert.equal(messages?.length, 2)
+      assert.ok(messages?.every((row) => row.kind === 'message'))
+      assert.ok(messages?.some((row) => row.id === hit.id))
+      assert.equal(
+        (await search('has:attachment invoice')).result?.rows[0]?.kind,
+        'attachment'
+      )
+      assert.deepEqual(
+        (await search('invoice.pdf')).result?.rows.map((row) => row.subject),
+        ['Invoice from Alice']
       )
       const file = (await search('filename:invoice')).result?.rows[0]
       assert.equal(file?.attachmentFilename, 'invoice.pdf')

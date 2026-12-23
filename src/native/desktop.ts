@@ -417,7 +417,7 @@ export async function runDesktop(dataPath: string) {
                 limit: 501,
                 preferAttachments:
                   input.preferAttachments ||
-                  parsed.preferAttachments ||
+                  Boolean(parsed.filters.hasAttachments) ||
                   (hasAttachments && parsed.text.trim().length > 0),
                 filters: {
                   ...parsed.filters,
