@@ -422,3 +422,26 @@ local Electron product.
 - **Rune:** adoption is deferred for the technical reasons and bounded experiment
   in [rune-assessment.md](rune-assessment.md). No Rune dependency or renderer is
   included in this source update.
+
+## Checking the recovery client
+
+Start with the boundary most likely to hide a failed recovery. At 90ee32a
+the stdio test client trusted decoded fields and registered cleanup after
+setup. Invalid launch arguments left a synthetic archive behind. Register
+fixture cleanup before writing anything. Decode replies with the existing
+Zod dependency and wait for the child’s output to close, including any
+incomplete last frame. Keep protocol contents out of errors.
+
+The next two risks are stale source identity and partial writes. Keep
+catalogue and per-archive database lifetimes separate. The shared MBOX
+stream and MIME helpers preserve offsets across chunks. Search and preview
+need those offsets for the exporter to recover the selected bytes.
+The desktop pipe and MCP server share the engine but have different
+permissions. Keep the access check on every agent call and the native
+export journal for restart recovery. Neither belongs in the test client.
+
+For a negative check, run the integration suite with a synthetic child
+that writes a partial line and exits successfully. The disconnect test
+must report an incomplete frame without echoing its contents. Repeat
+with an exit code of 17 and require a failed exit assertion. Clear the
+overrides and run the full suite again.
