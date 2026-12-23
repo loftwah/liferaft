@@ -1,5 +1,32 @@
 # Liferaft verification
 
+## 0.4.1 invoice and reminder
+
+On Apple silicon, macOS 26.6.2, open [Alice’s fictional MBOX](../site/public/media/invoice/Alice.mbox)
+with [Liferaft 0.4.1](https://github.com/loftwah/liferaft/releases/tag/v0.4.1).
+[The practice guide](https://liferaft.loftwah.com/#recovery-example) uses
+the same two messages. Search for `invoice`. In 0.4.0 the result was the PDF.
+With 0.4.1 both messages appeared in the existing index and in a new one.
+Turning on **Prioritise files** showed only the attachment. A 14 November
+2026 start date excluded both messages. **Clear filters** brought them back.
+
+The installed app returned focus to **Recover** after cancelling Save.
+The next save produced an exact copy of the 609-byte PDF. The exported
+1,356-byte message matched the original without the MBOX separator.
+Run `shasum -a 256` on the source and recovered files to compare.
+
+| File | SHA-256 |
+| --- | --- |
+| Alice.mbox | `4b8fe6f7d84f3dada20046999071123da3164137323b6e6e0160b4523501069d` |
+| invoice.pdf | `8b052b3da834eb019e1a199a92a41c6880a8ca401dff8cfd628650dad70bf6e2` |
+| Invoice from Alice.eml | `d36c921f7fba88285083cac951f4ea308b326c25ba0a3ff55e525bc05699ccd2` |
+
+For a search change, run `bun run build:engine` then
+`node --import tsx --test tests/integration/native-engine.test.ts`.
+Use the installed app for the actual Save window. See the
+[recovery audit](https://github.com/loftwah/liferaft/issues/43) for
+the screenshots and scope.
+
 ## 0.4.0 Rune and mailbox scanning
 
 On 15 December 2026, macOS 26.6.2 arm64, a warm `bun run test:ui`
@@ -445,3 +472,28 @@ that writes a partial line and exits successfully. The disconnect test
 must report an incomplete frame without echoing its contents. Repeat
 with an exit code of 17 and require a failed exit assertion. Clear the
 overrides and run the full suite again.
+
+## Delivery showcase
+
+The owner's Discord showcase follows the shared
+[showcase contract](https://github.com/loftwah/woodhouse-new/blob/main/docs/DISCORD_SHOWCASE.md)
+tracked in [Woodhouse #171](https://github.com/loftwah/woodhouse-new/issues/171).
+Only the integrator sends one coherent outcome per meaningful stage, and only
+when the current session explicitly authorises the message. This file alone
+never authorises a new external send.
+
+- `MERGED_TO_MAIN` identifies integrated source. `PRODUCTION_VERIFIED` requires
+  the actual released version and an affected-flow installed-app check.
+  `DOCS_TOOLING_DONE` means focused non-runtime work on main; do not redeploy an
+  unchanged product. `BLOCKED` or `RELEASE_FAILED` names the cause and next action.
+- Include the issue/PR links and actual state, source/version, user-visible
+  outcome, where to inspect it, verified scope and remaining limits. Screenshots
+  must be inspected and public-safe.
+- Use the verified script in a trusted local Woodhouse checkout, with Liferaft as
+  the working directory. Run its dry run first; `--send` is a separate explicit
+  action. Never download and execute moving remote code for a notification.
+- `WOODHOUSE_DISCORD_CHANNEL` is a secret webhook URL, with
+  `WOODHOUSE_DISCORD_WEBHOOK_URL` as an optional alias. Keep it in the runtime's
+  private environment/store, never a tracked file, payload, screenshot or log.
+  Report notification faults accurately and reconcile uncertain sends before
+  retrying. Do not add a second workflow or deployment system for announcements.

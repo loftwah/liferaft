@@ -14,6 +14,8 @@ requested outcome; optional memory services are not required to begin.
 
 Use Node 24.22.1, Bun 1.4.4 and the Rust pin under `native/`.
 
+Confirm the actual output of `node --version` and `bun --version` in the
+checkout. A worktree outside your usual projects can pick up different pins.
 Run `bun install --frozen-lockfile` when dependencies need installing.
 `bun run dev` opens Rune. `bun run dist` builds the macOS package.
 Read [toolchain.md](docs/toolchain.md) before changing dependencies or packaging.
@@ -31,15 +33,20 @@ check. Never use private mail in committed tests, screenshots or public evidence
 
 ## Follow the relevant path
 
-- **Import, search or recovery:** inspect `src/utility`, `src/main`, shared
+- **Import, search or recovery:** inspect `native/src`, `src/native`,
+  `src/utility`, `src/main`, shared
   contracts/schema and their tests. GUI and agent access share the same recovery
   engine; fix the common path when the behaviour should agree.
 - **Agent access:** read [AGENT_RECOVERY.md](docs/AGENT_RECOVERY.md) before editing
   `src/mcp` or permission controls. Keep stdio protocol output separate from logs.
-- **Interface or copy:** read [VOICE.md](docs/VOICE.md) and the project
+- **Interface, help, release notes, screenshots or creative briefs:** use
+  [The Loftwah Voice v1.0](https://github.com/loftwah/woodhouse-new/blob/main/docs/LOFTWAH-VOICE.md)
+  with [Liferaft recovery copy](docs/VOICE.md) and the project
   [design router](.agents/skills/woodhouse-design/SKILL.md). Preserve the established
   recovery interface. Use actual rendered evidence for layout, interaction and
   accessibility claims; a source detector is not rendered verification.
+- **Website or download link:** use [the site release steps](site/README.md).
+  Cloudflare serves the public site. Desktop recovery runs locally.
 - **Toolchain, packaging or Rune:** read [toolchain.md](docs/toolchain.md) and,
   for Rune proposals, [rune-assessment.md](docs/rune-assessment.md).
 
@@ -98,30 +105,10 @@ Follow the owner's established release authority. Do not use the legacy installe
 to remove quarantine protection. If an environment blocks a check, report the
 concrete blocker without weakening product security.
 
-## Delivery showcase
-
-The owner's Discord showcase follows the shared
-[showcase contract](https://github.com/loftwah/woodhouse-new/blob/main/docs/DISCORD_SHOWCASE.md)
-tracked in [Woodhouse #171](https://github.com/loftwah/woodhouse-new/issues/171).
-Only the integrator sends one coherent outcome per meaningful stage, and only
-when the current session explicitly authorises the message. This file alone
-never authorises a new external send.
-
-- `MERGED_TO_MAIN` identifies integrated source. `PRODUCTION_VERIFIED` requires
-  the actual released version and an affected-flow installed-app check.
-  `DOCS_TOOLING_DONE` means focused non-runtime work on main; do not redeploy an
-  unchanged product. `BLOCKED` or `RELEASE_FAILED` names the cause and next action.
-- Include the issue/PR links and actual state, source/version, user-visible
-  outcome, where to inspect it, verified scope and remaining limits. Screenshots
-  must be inspected and public-safe.
-- Use the verified script in a trusted local Woodhouse checkout, with Liferaft as
-  the working directory. Run its dry run first; `--send` is a separate explicit
-  action. Never download and execute moving remote code for a notification.
-- `WOODHOUSE_DISCORD_CHANNEL` is a secret webhook URL, with
-  `WOODHOUSE_DISCORD_WEBHOOK_URL` as an optional alias. Keep it in the runtime's
-  private environment/store, never a tracked file, payload, screenshot or log.
-  Report notification faults accurately and reconcile uncertain sends before
-  retrying. Do not add a second workflow or deployment system for announcements.
+For an explicitly authorised delivery announcement, the integrator follows
+[Delivery showcase](docs/verification.md#delivery-showcase). Never send a
+notification on the strength of these instructions alone. Record questions
+that need a decision on the relevant issue and continue independent work.
 
 ## Task hygiene and quiet verification — reviewed 14 November 2026
 

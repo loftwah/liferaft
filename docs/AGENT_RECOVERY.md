@@ -7,7 +7,7 @@ Liferaft can optionally let a locally running agent search selected indexed arch
 1. Import the archive in Liferaft and wait until indexing finishes. Archives indexed by older versions need to be reimported once so the index records the original file identity and index revision.
 2. Open **Agent access**, select the archives you want to share and choose a recovery folder. Read the sharing notice and confirm the selection.
 3. Use the executable and arguments shown by Liferaft in a supported local MCP client. Restart or reconnect that client's Liferaft connection after changing its launch configuration.
-4. Ask for a specific recovery, for example: “Find the invoice Alice sent, show me the source message and recover its PDF into my approved folder.” Check the source details before requesting the export.
+4. Ask for a specific recovery, for example: “Find the invoice Alice sent, show me the source message and recover its PDF into my approved folder.” Ask the agent to name the sender, subject and date before requesting the export. After saving, ask for the filename and byte count. Keep the destination path private.
 
 **A local connection does not make a cloud model local.** Your chosen agent may send requested snippets, message text, sender details, attachment names and recovery results to its provider. Liferaft asks you to acknowledge this when enabling access. Only choose archives you intend that agent to inspect.
 

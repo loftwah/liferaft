@@ -32,7 +32,20 @@ compact panes and literal controls. This is not a mascot or visual rebrand. Scre
 what was checked and name the source version, OS and architecture. Use fictional
 mail only; do not publish real addresses, subjects, local paths or attachments.
 
-## Real copy changes in this update
+## Current Rune handoff
+
+For help, screenshots and agent instructions, follow the
+[fictional recovery exercise](verification.md#041-invoice-and-reminder).
+Show both matching messages before narrowing to the PDF. Describe what
+**Clear filters** keeps. If the person cancels Save, leave them at the
+preview. After a save, point to the destination without publishing its path.
+
+The 0.4.1 hint changed from “Change the search or clear a filter” to
+“Try a shorter search or clear a filter.” The preview says which archive
+the message came from. **Remove local index** confirms that the source
+archive stays in place. Keep those distinctions in the next handoff.
+
+## Earlier Electron wording
 
 | Surface          | Previous wording/behaviour                        | Current wording/behaviour                                                            |
 | ---------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -48,7 +61,5 @@ the items you choose” already name their actions clearly and are retained.
 Progress retains real processed counts. Cancellation and storage failures report
 the actual outcome instead of turning every interruption into success.
 
-Current Rune strings live in `native/src` and the recovery services. The table
-records the wording decisions from the Electron baseline. This note records wording decisions; it does not
-replace checking the running app. Native chooser, keyboard, screen-reader and
+Current Rune strings live in `native/src` and the recovery services. Check the running app before reusing older wording. Native chooser, keyboard, screen-reader and
 installed desktop acceptance remain recorded in the [verification ledger](verification.md).
