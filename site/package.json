@@ -1,0 +1,15 @@
+{
+  "name": "liferaft-site",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "preview:deploy": "cf deploy --prebuilt --no-provision --dry-run"
+  },
+  "devDependencies": {
+    "cf": "1.1.0",
+    "wrangler": "4.158.0"
+  }
+}
