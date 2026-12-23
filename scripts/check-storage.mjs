@@ -21,6 +21,26 @@ const bytes = (paths) => {
     .reduce((n, line) => n + 1024 * Number(line.split('\t')[0]), 0)
 }
 
+// During a live check, SQLite journals and browser profiles can disappear
+// between listing and stat. A vanished file contributes zero. Other errors
+// still stop the run, and a symlink never expands into the target's tree.
+function scratchBytes(path) {
+  const entry = stat(path)
+  if (!entry) return 0
+  if (!entry.isDirectory()) return entry.blocks * 512
+  let names
+  try {
+    names = fs.readdirSync(path)
+  } catch (error) {
+    if (error.code === 'ENOENT') return 0
+    throw error
+  }
+  return names.reduce(
+    (sum, name) => sum + scratchBytes(join(path, name)),
+    entry.blocks * 512
+  )
+}
+
 // Only count known routine output. Other repositories remain read-only.
 export function inventory() {
   const current = dirname(
@@ -182,7 +202,7 @@ export function storage(root = join(homedir(), '.liferaft-checks')) {
             group: row.pgid,
             orphan: !ownerAlive
           })
-          const used = bytes([scratch(row)])
+          const used = scratchBytes(scratch(row))
           reserved += Math.max(row.reserved, used)
           unspent += Math.max(0, row.reserved - used)
           if (row.task === 'dist') protectedReservation += 256 * MiB
@@ -272,7 +292,7 @@ export function storage(root = join(homedir(), '.liferaft-checks')) {
       )
       row.pgid = pid
     },
-    size: (row) => bytes([scratch(row)]),
+    size: (row) => scratchBytes(scratch(row)),
     finish: (row, result, detail) =>
       transaction(() => finish(row, result, detail)),
     close: () => db.close()
