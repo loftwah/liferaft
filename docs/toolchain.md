@@ -1,7 +1,17 @@
 # Toolchain and packaging
 
-Use Rust 1.99.1 from `native/rust-toolchain.toml`, Node 24.22.1 and Bun 1.4.4.
-Cargo and Bun use committed lockfiles.
+Use Rust 1.99.1 from `native/rust-toolchain.toml`, Node 26.15.1 and Bun 1.5.0.
+Cargo and Bun use committed lockfiles. The packaged engine uses the same
+Node release as the build. The website has its own Bun lockfile.
+
+Node 26 loads the SQLite prebuild on Apple silicon. When changing Node,
+check both the minimum macOS version of the binary and the FTS5 probe in
+the package script. Keep the HTML-only message in the installed engine
+test. Both mailparser and html-to-text bring in htmlparser2, which still
+requests domutils 3. The root override selects 4.1.2 to cover the December
+[maintenance fixes](https://github.com/fb55/domutils/releases).
+Remove the override when the parser resolves a fixed release on its own
+and the recovery test still produces the same bytes.
 
 ```sh
 bun install --frozen-lockfile
@@ -31,7 +41,7 @@ arm64 SQLite prebuild. The script verifies the bundle signature and creates an
 FTS5 table with the bundled engine before making the DMG and its SHA-256 file.
 No development runtime is needed to run the installed bundle.
 
-The public v0.3.5 DMG uses ad-hoc signing and is labelled unnotarised.
+The public v0.4.2 DMG uses ad-hoc signing and is labelled unnotarised.
 For notarised distribution, use a configured Developer ID Application identity as
 `LIFERAFT_SIGN_IDENTITY` and a preconfigured notarytool Keychain profile as
 `LIFERAFT_NOTARY_PROFILE`. The script signs, submits, staples and validates the

@@ -12,7 +12,7 @@ requested outcome; optional memory services are not required to begin.
 
 ## Bootstrap and verify
 
-Use Node 24.22.1, Bun 1.4.4 and the Rust pin under `native/`.
+Use Node 26.15.1, Bun 1.5.0 and the Rust pin under `native/`.
 
 Confirm the actual output of `node --version` and `bun --version` in the
 checkout. A worktree outside your usual projects can pick up different pins.

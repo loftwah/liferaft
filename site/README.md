@@ -4,7 +4,7 @@ The public site serves static HTML, CSS and release artwork at https://liferaft.
 
 ## Check a change
 
-Use Node 24.22.1 and Bun 1.4.4. The site has its own lockfile. Run these commands from the repository root.
+Use Node 26.15.1 and Bun 1.5.0. The site has its own lockfile. Run these commands from the repository root.
 
 ```sh
 cd site

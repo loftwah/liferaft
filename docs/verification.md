@@ -329,7 +329,7 @@ check is useful; the distributed installer still needs its own affected-flow che
 
 ## Local acceptance steps
 
-Use Node 24.15 or newer within Node 24, and Bun 1.4.4:
+Use Node 26.15.1 and Bun 1.5.0:
 
 ```sh
 bun install --frozen-lockfile
