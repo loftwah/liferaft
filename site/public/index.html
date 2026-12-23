@@ -66,10 +66,10 @@
             "url": "https://liferaft.loftwah.com/",
             "description": "Search local MBOX archives and recover messages and attachments.",
             "applicationCategory": "UtilitiesApplication",
-            "softwareVersion": "0.4.0",
+            "softwareVersion": "0.4.1",
             "operatingSystem": "macOS 13.5 or later (Apple silicon)",
             "softwareHelp": "https://github.com/loftwah/liferaft/blob/main/README.md#downloads-and-source",
-            "downloadUrl": "https://github.com/loftwah/liferaft/releases/download/v0.4.0/Liferaft-0.4.0-mac-arm64.dmg"
+            "downloadUrl": "https://github.com/loftwah/liferaft/releases/download/v0.4.1/Liferaft-0.4.1-mac-arm64.dmg"
           }
         ]
       }
@@ -101,19 +101,19 @@
         </div>
         <figure class="app-figure">
           <a
-            href="/media/rune-recovery-original.webp?v=0.3.0"
+            href="/media/invoice/hero.webp"
             aria-label="View the full-size screenshot of the invoice search and message preview"
           >
             <img
-              src="/media/rune-recovery.webp?v=0.3.0"
-              width="1560"
-              height="979"
-              alt="Liferaft’s archive list, search for invoice.pdf and original message preview with attachment recovery controls"
+              src="/media/invoice/preview.webp"
+              width="1320"
+              height="875"
+              alt="Two messages match invoice. The preview shows invoice.pdf attached to the first message."
             />
           </a>
           <figcaption>
-            Fictional invoice recovery in the Liferaft 0.3.0 Rune build on Apple
-            silicon.
+            Alice sent an invoice and a reminder. Only the first message has the PDF.
+            Fictional mail in Liferaft 0.4.1 on macOS 26.6.2, Apple silicon.
           </figcaption>
         </figure>
       </section>
@@ -160,6 +160,36 @@
                 </ol>
                 <p>The PDF reads “Fictional invoice from Alice - 123.” The practice archive contains one fictional message.</p>
               </details>
+              <details class="recovery-comparison" id="recovery-example">
+                <summary>Which email has the PDF?</summary>
+                <p>
+                  <a href="/media/invoice/Alice.mbox" download>Download Alice’s two fictional emails</a>.
+                  Choose <strong>Add archive</strong> and open the MBOX.
+                  Search for <code>invoice</code>. You should see both messages.
+                </p>
+                <p>
+                  Choose <strong>Show filters</strong> and tick <strong>Prioritise files</strong>.
+                  Only the PDF appears. Set the start date to <code>2026-11-14</code>
+                  and press Return. Both emails came before that date.
+                </p>
+                <p>
+                  <strong>Clear filters</strong> brings both messages back.
+                  Open the first one, dated 12 November. Choose <strong>Recover</strong> beside
+                  <code>invoice.pdf</code>.
+                </p>
+                <figure class="recovery-diagram">
+                  <img src="/media/invoice/dialog.webp" loading="lazy" width="740" height="420"
+                    alt="Save a recovered copy. The filename is recovered.pdf and the chosen folder is Copies." />
+                  <figcaption>Liferaft 0.4.1 on macOS 26.6.2, Apple silicon. Cancel leaves the preview open and saves nothing.</figcaption>
+                </figure>
+                <p>
+                  Pick a folder, choose a new filename and save. Check the path
+                  at the bottom of the window, then open the PDF there.
+                  Look for “Fictional invoice from Alice - 123”.
+                </p>
+                <p><a href="/media/invoice/excluded.webp">See the date filter</a> ·
+                  <a href="/media/invoice/hero.webp">See the two matches and preview</a></p>
+              </details>
               <figure class="recovery-diagram">
                 <img src="/media/recovery-copy/source-and-copy.png" width="1175" height="696"
                   loading="lazy" decoding="async"
@@ -185,13 +215,13 @@
         <div>
           <h2>Get Liferaft.</h2>
           <p>
-            Liferaft v0.4.0 is available for Apple silicon Macs running macOS
+            Liferaft v0.4.1 is available for Apple silicon Macs running macOS
             13.5 or later. The DMG includes the runtime and SQLite.
           </p>
           <a
             class="button"
-            href="https://github.com/loftwah/liferaft/releases/download/v0.4.0/Liferaft-0.4.0-mac-arm64.dmg"
-            >Download Liferaft v0.4.0</a
+            href="https://github.com/loftwah/liferaft/releases/download/v0.4.1/Liferaft-0.4.1-mac-arm64.dmg"
+            >Download Liferaft v0.4.1</a
           >
         </div>
         <div>
@@ -206,14 +236,14 @@
           </p>
           <ul class="downloads">
             <li>
-              <a href="https://github.com/loftwah/liferaft/releases/tag/v0.4.0"
+              <a href="https://github.com/loftwah/liferaft/releases/tag/v0.4.1"
                 ><strong>Rune release notes</strong
-                ><span>v0.4.0 · Apple silicon</span></a
+                ><span>v0.4.1 · Apple silicon</span></a
               >
             </li>
             <li>
               <a
-                href="https://github.com/loftwah/liferaft/releases/download/v0.4.0/Liferaft-0.4.0-mac-arm64.dmg.sha256"
+                href="https://github.com/loftwah/liferaft/releases/download/v0.4.1/Liferaft-0.4.1-mac-arm64.dmg.sha256"
                 ><strong>Download checksum</strong><span>SHA-256</span></a
               >
             </li>

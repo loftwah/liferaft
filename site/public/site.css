@@ -307,3 +307,27 @@ details p {
 .recovery-comparison[open] {
   padding-block-end: 1rem;
 }
+
+#recovery-example img {
+  max-width: 23.125rem;
+}
+#recovery-example p {
+  max-width: 60ch;
+  margin-block: .85rem;
+}
+
+.steps {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.steps > li ol {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+.steps > li ol > li {
+  padding: .3rem 0;
+  counter-increment: none;
+}
+.steps > li ol > li::before {
+  content: none;
+}

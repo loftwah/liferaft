@@ -1,0 +1,2 @@
+# Keep the exact CRLF bytes of the fictional recovery fixtures.
+site/public/media/**/*.mbox -text whitespace=cr-at-eol
