@@ -38,3 +38,5 @@ Repeat the public checks. This restores only the site. The signed desktop releas
 ## Migration evidence
 
 The migration preview initially left two dependency tasks. A separate site package resolved both. The old Wrangler 4.158.0 dry run worked, but cf 1.1.0 required Wrangler 4.163.0 for its local runtime. The pinned pair built all 26 files with the same asset bytes, domain, Worker-first routing, date and ASSETS binding. Both dry runs reported 0.57 KiB of Worker code and 0.34 KiB compressed. The build check exercises the emitted Worker against an allowed request, HTTP redirect and unrelated host.
+
+When changing the DMG, update the link guard, byte count, SHA-256 and messages in `#download` together. Choose the published file under **Check your Mac download** and repeat with a truncated copy. The checker stays hidden if the link changes without its guard.

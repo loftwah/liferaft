@@ -223,6 +223,51 @@
             href="https://github.com/loftwah/liferaft/releases/download/v0.4.3/Liferaft-0.4.3-mac-arm64.dmg"
             >Download Liferaft v0.4.3</a
           >
+          <details id="compare" hidden>
+            <summary>Check your Mac download</summary>
+            <p id="local-check">Choose the DMG, never a mailbox. Your browser compares it with the published SHA-256 checksum on this device. Nothing gets uploaded.</p>
+            <label for="installer">Liferaft disk image (.dmg)</label>
+            <input id="installer" type="file" accept=".dmg" aria-describedby="local-check" />
+            <output for="installer" role="status"></output>
+          </details>
+          <script>
+            {
+              const panel = document.querySelector('#compare')
+              const input = panel.querySelector('input')
+              const result = panel.querySelector('output')
+              const expected = 'ed8c54333db068f278626e7b8c88cb7560ebe9cad920dfb37d360fda89953714'
+              const link = document.querySelector('#download .button')
+              if (window.crypto?.subtle && link.href.endsWith('/v0.4.3/Liferaft-0.4.3-mac-arm64.dmg')) {
+                panel.hidden = false
+              }
+
+              input.addEventListener('change', async () => {
+                const [file] = input.files
+                input.value = ''
+                if (!file || !/\.dmg$/i.test(file.name)) {
+                  result.textContent = 'Choose the .dmg file from Downloads.'
+                  return
+                }
+                if (file.size !== 96814896) {
+                  result.textContent = 'Different file size. Wait for Liferaft v0.4.3 to finish downloading or download it again.'
+                  return
+                }
+                input.disabled = true
+                result.textContent = 'Checking the disk image…'
+                try {
+                  const bytes = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
+                  const digest = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('')
+                  result.textContent = digest === expected
+                    ? 'Matches Liferaft v0.4.3 for Apple silicon. This build is unnotarised.'
+                    : 'Checksum mismatch. Leave this file closed and download Liferaft again.'
+                } catch {
+                  result.textContent = 'Couldn’t check this file. Try again or compare it with the Download checksum link.'
+                } finally {
+                  input.disabled = false
+                }
+              })
+            }
+          </script>
         </div>
         <div>
           <h3>First launch on macOS</h3>

@@ -331,3 +331,39 @@ details p {
 .steps > li ol > li::before {
   content: none;
 }
+
+#compare {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  background: var(--blue);
+  border-radius: 0.75rem;
+}
+#compare summary {
+  padding: 0.55rem 0;
+}
+#installer {
+  display: block;
+  max-width: 100%;
+  font: inherit;
+  margin-bottom: 0.5rem;
+}
+#installer::file-selector-button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  border-radius: 0.45rem;
+  padding: 0.6rem;
+  min-height: 44px;
+  font: inherit;
+  cursor: pointer;
+}
+#compare output:not(:empty) {
+  display: block;
+  background: var(--paper);
+  padding: 0.75rem;
+  font-weight: 600;
+}
+
+#download > div {
+  min-width: 0;
+}
