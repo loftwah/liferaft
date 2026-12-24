@@ -204,3 +204,19 @@ fn engine_disconnect_stops_requests() {
     assert!(!desk.ui.state.ready());
     assert!(desk.ui.state.error.contains("Reopen"));
 }
+
+#[test]
+fn recovery_art_yields_to_the_selected_message() {
+    for size in [(1060., 670.), (1320., 830.)] {
+        let mut desk = Desk::new(size);
+        assert!(desk.ui.find("guide-art").is_some());
+        desk.select();
+        desk.reply("preview", Ok(message()));
+        assert!(desk.ui.find("guide-art").is_none());
+        assert!(desk.ui.find("attachment-mark").is_some());
+        desk.ui
+            .update(|s, _| s.request(Pending::Recover, json!({"op":"recover"})));
+        desk.reply("recover", Ok(json!({"path":"invoice.pdf"})));
+        assert!(desk.ui.find("copy-mark").is_some());
+    }
+}

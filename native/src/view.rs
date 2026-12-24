@@ -508,6 +508,55 @@ fn date(value: Option<&str>) -> &str {
     value.and_then(|s| s.get(..10)).unwrap_or("No date")
 }
 
+// Decorative only. The live headings and instructions carry the meaning
+// while the bundled images decode. Mail never supplies an image here.
+fn illustration(key: &'static str, image: &Option<rune::Image>, side: f32) -> El {
+    let mark = el().key(key).size(side, side).a11y_hidden();
+    if let Some(image) = image {
+        mark.pixels(image.pixels())
+    } else {
+        mark
+    }
+}
+
+fn recovery_guide(s: &State) -> El {
+    let (art, title, detail) = if s.archives.is_empty() {
+        (
+            &s.mail,
+            "Find a file in your mail",
+            "Choose Add archive and open an MBOX file. Liferaft builds a search index on this computer. Your original stays where it is.",
+        )
+    } else if s.archives.iter().any(|a| a.status == "indexing") {
+        (
+            &s.mail,
+            "Building the local index",
+            "Check progress under Archives. You can still search other archives that are ready.",
+        )
+    } else if !s.results.is_empty() {
+        (
+            &s.copy,
+            "Check the source before saving",
+            "Select a result. Use Recover beside a file for that attachment, or Recover .eml for the whole message. You choose where the copy goes.",
+        )
+    } else {
+        (
+            &s.clip,
+            "Looking for an attachment?",
+            "Search for filetype:pdf to find PDFs. Under filters, choose Prioritise files to see attachments first.",
+        )
+    };
+    scroll(
+        "guide-scroll",
+        col()
+            .w_full()
+            .padding(24.0)
+            .gap(12.0)
+            .child(illustration("guide-art", art, 140.0))
+            .child(heading(title, 21.0, 3))
+            .child(body(detail)),
+    )
+}
+
 fn preview(s: &State) -> El {
     let selected = s
         .results
@@ -544,6 +593,9 @@ fn preview(s: &State) -> El {
                 )),
         )
         .child(separator());
+    if selected.is_none() && s.preview.is_none() && !matches!(s.pending, Some(Pending::Preview)) {
+        return pane.child(recovery_guide(s));
+    }
     if let Some(message) = &s.preview {
         let mut content = col()
             .w_full()
@@ -632,6 +684,10 @@ fn attachment_list(s: &State, message: &Preview) -> El {
         row()
             .gap(10.0)
             .center_y()
+            .children(
+                (!message.attachments.is_empty())
+                    .then(|| illustration("attachment-mark", &s.clip, 28.0)),
+            )
             .child(heading("Attachments", 14.0, 3))
             .child(el().grow(1.0))
             .child(button(
@@ -1015,6 +1071,10 @@ pub fn view(s: &State, _: &mut Cx<State>) -> El {
             .center_y()
             .gap(8.0)
             .fill(light())
+            .children(
+                (!s.notice.is_empty() && status == s.notice)
+                    .then(|| illustration("copy-mark", &s.copy, 24.0)),
+            )
             .child(
                 text(status)
                     .font(type_::LABEL)

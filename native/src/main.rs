@@ -32,6 +32,9 @@ struct State {
     appearance_save_failed: bool,
     engine: Option<Engine>,
     icon: Option<rune::Image>,
+    mail: Option<rune::Image>,
+    clip: Option<rune::Image>,
+    copy: Option<rune::Image>,
     pending: Option<Pending>,
     notice: String,
     indexing_notice: String,
@@ -438,9 +441,11 @@ fn setup(state: &mut State, waker: Waker) {
         state.solid_controls = prefs.get("solid-controls").unwrap_or(false);
         state.appearance = Some(prefs);
     }
-    state.icon = Some(
-        rune::ImageCache::new(waker.clone()).load(include_bytes!("../assets/icon.png").as_slice()),
-    );
+    let images = rune::ImageCache::new(waker.clone());
+    state.icon = Some(images.load(include_bytes!("../assets/icon.png").as_slice()));
+    state.mail = Some(images.load(include_bytes!("../assets/search-then-export.png").as_slice()));
+    state.clip = Some(images.load(include_bytes!("../assets/attachment-export.png").as_slice()));
+    state.copy = Some(images.load(include_bytes!("../assets/recover-one.png").as_slice()));
     match Engine::start(waker) {
         Ok(engine) => {
             state.engine = Some(engine);
