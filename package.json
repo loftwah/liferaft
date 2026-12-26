@@ -25,6 +25,7 @@
     "check": "node scripts/check.mjs check",
     "test:site": "node scripts/check.mjs site",
     "test:runner": "node --test scripts/check.test.mjs",
+    "test:all": "bun run --parallel --no-exit-on-error check test:ui test:runner",
     "runs:inspect": "node scripts/check.mjs inspect",
     "runs:apply": "node scripts/check.mjs apply",
     "runs:check": "node scripts/check.mjs status"
