@@ -247,7 +247,7 @@ if (import.meta.main) {
     ].includes(task)
   )
     throw new Error('Unknown check')
-  const outside = inventory()
+  const outside = await inventory()
   const store = storage()
   try {
     if (['inspect', 'apply', 'status'].includes(task)) {

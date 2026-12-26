@@ -26,14 +26,14 @@ afterEach(() => {
   }
 })
 
-async function fixture(count = 1) {
+async function fixture(count = 1, partsPerMessage = 1) {
   const body = 'Your invoice is attached.'
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'liferaft-mcp-'))
   const sourcePath = path.join(directory, 'fictional.mbox')
   const dataPath = path.join(directory, 'data')
   const outputPath = path.join(directory, 'recovered')
   fs.mkdirSync(outputPath)
-  const db = new Database(path.join(directory, 'archive.sqlite'))
+  const db = new Database(':memory:')
   fixtures.push({ directory, db })
   db.exec(ARCHIVE_SCHEMA)
 
@@ -56,35 +56,37 @@ async function fixture(count = 1) {
         'Content-Type: text/plain; charset=utf-8',
         '',
         body,
-        '--invoice-test',
-        'Content-Type: application/pdf; name="invoice.pdf"',
-        'Content-Disposition: attachment; filename="invoice.pdf"',
-        'Content-Transfer-Encoding: base64',
-        '',
-        PDF.toString('base64'),
+        ...Array.from({ length: partsPerMessage }, () => [
+          '--invoice-test',
+          'Content-Type: application/pdf; name="invoice.pdf"',
+          'Content-Disposition: attachment; filename="invoice.pdf"',
+          'Content-Transfer-Encoding: base64',
+          '',
+          PDF.toString('base64')
+        ]).flat(),
         '--invoice-test--',
         ''
       ].join('\r\n')
     )
     const start = offset + separator.length
     const end = start + message.length
-    const [attachment] = extractAttachmentParts(message, start)
     db.prepare(
       `INSERT INTO messages (id, archive_id, subject, from_text, to_text, date, has_attachments, mbox_offset_start, mbox_offset_end, snippet)
       VALUES (?, 'archive-one', ?, 'Alice <alice@example.test>', 'Bob <bob@example.test>', '2026-11-12T00:00:00.000Z', 1, ?, ?, ?)`
     ).run(id, `Invoice ${id}`, start, end, body.slice(0, 240))
-    db.prepare(
-      `INSERT INTO attachments (id, message_id, filename, content_type, content_transfer_encoding, size_estimate, offset_start, offset_end, body_offset_start, body_offset_end)
-      VALUES (?, ?, 'invoice.pdf', 'application/pdf', 'base64', ?, ?, ?, ?, ?)`
-    ).run(
-      id,
-      id,
-      attachment.sizeEstimate,
-      attachment.offsetStart,
-      attachment.offsetEnd,
-      attachment.bodyOffsetStart,
-      attachment.bodyOffsetEnd
-    )
+    for (const attachment of extractAttachmentParts(message, start)) {
+      db.prepare(
+        `INSERT INTO attachments (message_id, filename, content_type, content_transfer_encoding, size_estimate, offset_start, offset_end, body_offset_start, body_offset_end)
+      VALUES (?, 'invoice.pdf', 'application/pdf', 'base64', ?, ?, ?, ?, ?)`
+      ).run(
+        id,
+        attachment.sizeEstimate,
+        attachment.offsetStart,
+        attachment.offsetEnd,
+        attachment.bodyOffsetStart,
+        attachment.bodyOffsetEnd
+      )
+    }
     db.prepare(
       `INSERT INTO fts_messages (message_id, subject, attachment_names, sender, recipients, body)
       VALUES (?, ?, 'invoice.pdf', 'Alice alice@example.test', 'Bob bob@example.test', ?)`
@@ -110,7 +112,7 @@ async function fixture(count = 1) {
     importedAt: '2026-11-12T00:00:00.000Z',
     status: 'ready',
     messageCount: count,
-    attachmentCount: count
+    attachmentCount: count * partsPerMessage
   }
   const catalog = {
     getArchiveById: (id: string) => (id === archive.id ? archive : undefined),
@@ -272,12 +274,10 @@ describe('agent recovery through the existing engine', () => {
         "UPDATE archive_metadata SET value = 'fixture-revision-1' WHERE key = 'index_revision'"
       )
       .run()
-    const original = fs.readFileSync(f.sourcePath)
     fs.appendFileSync(f.sourcePath, 'changed')
     await expect(f.service.readMessage(reference)).rejects.toMatchObject({
       code: 'archive_changed'
     })
-    fs.writeFileSync(f.sourcePath, original)
     fs.unlinkSync(f.sourcePath)
     await expect(f.service.readMessage(reference)).rejects.toMatchObject({
       code: 'archive_changed'
@@ -377,51 +377,7 @@ describe('agent recovery through the existing engine', () => {
   })
 
   test('bounds attachment metadata before returning a large multipart message', async () => {
-    const f = await fixture()
-    const extraParts = Array.from({ length: 52 }, () =>
-      [
-        '--invoice-test',
-        'Content-Type: application/pdf; name="invoice.pdf"',
-        'Content-Disposition: attachment; filename="invoice.pdf"',
-        'Content-Transfer-Encoding: base64',
-        '',
-        PDF.toString('base64'),
-        ''
-      ].join('\r\n')
-    ).join('')
-    const source = Buffer.from(
-      fs
-        .readFileSync(f.sourcePath, 'utf8')
-        .replace('--invoice-test--', extraParts + '--invoice-test--')
-    )
-    fs.writeFileSync(f.sourcePath, source)
-    const messageStart = source.indexOf('\n') + 1
-    const parts = extractAttachmentParts(
-      source.subarray(messageStart),
-      messageStart
-    )
-    f.db.exec('DELETE FROM attachments')
-    for (const [index, part] of parts.entries()) {
-      f.db
-        .prepare(
-          `INSERT INTO attachments (id, message_id, filename, content_type, content_transfer_encoding, size_estimate, offset_start, offset_end, body_offset_start, body_offset_end)
-        VALUES (?, 1, 'invoice.pdf', 'application/pdf', 'base64', ?, ?, ?, ?, ?)`
-        )
-        .run(
-          index + 1,
-          part.sizeEstimate,
-          part.offsetStart,
-          part.offsetEnd,
-          part.bodyOffsetStart,
-          part.bodyOffsetEnd
-        )
-    }
-    f.db.prepare('UPDATE messages SET mbox_offset_end = ?').run(source.length)
-    f.db
-      .prepare(
-        "UPDATE archive_metadata SET value = ? WHERE key = 'source_snapshot'"
-      )
-      .run(JSON.stringify(await captureSourceSnapshot(f.sourcePath)))
+    const f = await fixture(1, 53)
     const ordinary = await f.services.preview.loadPreview('archive-one', 1)
     expect(ordinary.attachments).toHaveLength(53)
     const bounded = await f.services.preview.loadPreview('archive-one', 1, {
