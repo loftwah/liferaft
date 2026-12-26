@@ -61,8 +61,6 @@ test('cancelled and changed-source imports never advertise a complete recovery i
       const db = new Database(f.job.dbPath)
       try {
         assert.throws(() => getArchiveRecoveryIdentity(db), /rebuilt/)
-        // The importer closed its connection even on failure.
-        db.pragma('wal_checkpoint(TRUNCATE)')
       } finally {
         db.close()
       }

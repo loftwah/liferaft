@@ -1,7 +1,8 @@
 // A private receipt per run, shared by all Liferaft checkouts on this host.
 // Never infer ownership from the name or age of a directory.
 import fs from 'node:fs'
-import { execFileSync } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
+import { promisify } from 'node:util'
 import { randomUUID } from 'node:crypto'
 import { join, dirname, basename } from 'node:path'
 import { homedir } from 'node:os'
@@ -42,7 +43,7 @@ function scratchBytes(path) {
 }
 
 // Only count known routine output. Other repositories remain read-only.
-export function inventory() {
+export async function inventory() {
   const current = dirname(
     read('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'])
   )
@@ -57,22 +58,25 @@ export function inventory() {
   }
   const portfolio = new Set()
   const project = new Set()
-  for (const repo of repositories) {
-    const output = read('git', [
-      '-C',
-      repo,
-      'worktree',
-      'list',
-      '--porcelain',
-      '-z'
-    ])
-    for (const item of output.split('\0')) {
-      if (!item.startsWith('worktree ')) continue
-      const path = item.slice(9)
-      portfolio.add(path)
-      if (repo === current || basename(repo) === 'liferaft') project.add(path)
+  // Bound simultaneous Git processes. Complete every listing before admission.
+  const list = promisify(execFile)
+  const pending = repositories.values()
+  async function scan() {
+    for (const repo of pending) {
+      const { stdout: output } = await list(
+        'git',
+        ['-C', repo, 'worktree', 'list', '--porcelain', '-z'],
+        { encoding: 'utf8', timeout: 10000 }
+      )
+      for (const item of output.split('\0')) {
+        if (!item.startsWith('worktree ')) continue
+        const path = item.slice(9)
+        portfolio.add(path)
+        if (repo === current || basename(repo) === 'liferaft') project.add(path)
+      }
     }
   }
+  await Promise.all(Array.from({ length: 4 }, scan))
   const routine = (roots) =>
     bytes(
       [...roots].flatMap((root) =>

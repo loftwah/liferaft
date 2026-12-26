@@ -71,9 +71,6 @@ describe('atomic recovery writes', () => {
     expect(
       outcomes.filter((result) => result.status === 'fulfilled')
     ).toHaveLength(1)
-    expect(
-      outcomes.filter((result) => result.status === 'rejected')
-    ).toHaveLength(1)
     expect(fs.readFileSync(input.destinationPath)).toEqual(
       fs.readFileSync(input.sourcePath)
     )

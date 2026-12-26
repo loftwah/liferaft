@@ -17,11 +17,16 @@ const serverPath = fileURLToPath(
 )
 const invoice = fictionalInvoicePdf()
 
-async function prepareFixture(t: TestContext, interrupt = false) {
+function scratch(t: TestContext) {
   const directory = fs.mkdtempSync(
     path.join(os.tmpdir(), 'liferaft-mcp-native-')
   )
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }))
+  return directory
+}
+
+async function prepareFixture(t: TestContext, interrupt = false) {
+  const directory = scratch(t)
   const dataPath = path.join(directory, 'config', 'liferaft')
   const outputPath = path.join(directory, 'recovery')
   fs.mkdirSync(outputPath)
@@ -380,8 +385,9 @@ test('MCP uses current protocol and read-only native database handles', async (t
 })
 
 test('stdio closes cleanly when the client disconnects before initialising', async (t) => {
-  const f = await prepareFixture(t)
-  await new WireClient(f.dataPath).close()
+  const dataPath = scratch(t)
+  new CatalogStore({ baseDir: dataPath }).close()
+  await new WireClient(dataPath).close()
 })
 
 test('a modern protocol probe can fall back to a legacy connection without closing the catalogue', async (t) => {
@@ -391,10 +397,7 @@ test('a modern protocol probe can fall back to a legacy connection without closi
   await client.initialise('2025-11-25')
   const found = await client.call('liferaft_search', { query: 'invoice' })
   assert.equal(found.isError, undefined)
-  assert.equal(
-    z.array(z.unknown()).parse(found.structuredContent.results).length,
-    1
-  )
+  assert.equal(references.parse(found.structuredContent.results).length, 1)
 })
 
 test('disconnect waits for in-progress export cleanup before the host quits (controlled Node fixture)', async (t) => {
