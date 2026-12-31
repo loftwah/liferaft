@@ -66,10 +66,10 @@
             "url": "https://liferaft.loftwah.com/",
             "description": "Search local MBOX archives and recover messages and attachments.",
             "applicationCategory": "UtilitiesApplication",
-            "softwareVersion": "0.4.3",
+            "softwareVersion": "0.4.4",
             "operatingSystem": "macOS 13.5 or later (Apple silicon)",
             "softwareHelp": "https://github.com/loftwah/liferaft/blob/main/README.md#downloads-and-source",
-            "downloadUrl": "https://github.com/loftwah/liferaft/releases/download/v0.4.3/Liferaft-0.4.3-mac-arm64.dmg"
+            "downloadUrl": "https://github.com/loftwah/liferaft/releases/download/v0.4.4/Liferaft-0.4.4-mac-arm64.dmg"
           }
         ]
       }
@@ -215,13 +215,13 @@
         <div>
           <h2>Get Liferaft.</h2>
           <p>
-            Liferaft v0.4.3 is available for Apple silicon Macs running macOS
+            Liferaft v0.4.4 is available for Apple silicon Macs running macOS
             13.5 or later. The DMG includes the runtime and SQLite.
           </p>
           <a
             class="button"
-            href="https://github.com/loftwah/liferaft/releases/download/v0.4.3/Liferaft-0.4.3-mac-arm64.dmg"
-            >Download Liferaft v0.4.3</a
+            href="https://github.com/loftwah/liferaft/releases/download/v0.4.4/Liferaft-0.4.4-mac-arm64.dmg"
+            >Download Liferaft v0.4.4</a
           >
           <details id="compare" hidden>
             <summary>Check your Mac download</summary>
@@ -235,9 +235,9 @@
               const panel = document.querySelector('#compare')
               const input = panel.querySelector('input')
               const result = panel.querySelector('output')
-              const expected = 'ed8c54333db068f278626e7b8c88cb7560ebe9cad920dfb37d360fda89953714'
+              const expected = '7bd7f7924d108ebdc360fb020be285f760cd80b37e6bfb65aeed852a2c47a4b6'
               const link = document.querySelector('#download .button')
-              if (window.crypto?.subtle && link.href.endsWith('/v0.4.3/Liferaft-0.4.3-mac-arm64.dmg')) {
+              if (window.crypto?.subtle && link.href.endsWith('/v0.4.4/Liferaft-0.4.4-mac-arm64.dmg')) {
                 panel.hidden = false
               }
 
@@ -248,8 +248,8 @@
                   result.textContent = 'Choose the .dmg file from Downloads.'
                   return
                 }
-                if (file.size !== 96814896) {
-                  result.textContent = 'Different file size. Wait for Liferaft v0.4.3 to finish downloading or download it again.'
+                if (file.size !== 93092387) {
+                  result.textContent = 'Different file size. Wait for Liferaft v0.4.4 to finish downloading or download it again.'
                   return
                 }
                 input.disabled = true
@@ -258,7 +258,7 @@
                   const bytes = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
                   const digest = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('')
                   result.textContent = digest === expected
-                    ? 'Matches Liferaft v0.4.3 for Apple silicon. This build is unnotarised.'
+                    ? 'Matches Liferaft v0.4.4 for Apple silicon. This build is unnotarised.'
                     : 'Checksum mismatch. Leave this file closed and download Liferaft again.'
                 } catch {
                   result.textContent = 'Couldn’t check this file. Try again or compare it with the Download checksum link.'
@@ -281,14 +281,14 @@
           </p>
           <ul class="downloads">
             <li>
-              <a href="https://github.com/loftwah/liferaft/releases/tag/v0.4.3"
+              <a href="https://github.com/loftwah/liferaft/releases/tag/v0.4.4"
                 ><strong>Rune release notes</strong
-                ><span>v0.4.3 · Apple silicon</span></a
+                ><span>v0.4.4 · Apple silicon</span></a
               >
             </li>
             <li>
               <a
-                href="https://github.com/loftwah/liferaft/releases/download/v0.4.3/Liferaft-0.4.3-mac-arm64.dmg.sha256"
+                href="https://github.com/loftwah/liferaft/releases/download/v0.4.4/Liferaft-0.4.4-mac-arm64.dmg.sha256"
                 ><strong>Download checksum</strong><span>SHA-256</span></a
               >
             </li>
