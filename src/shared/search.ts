@@ -58,8 +58,14 @@ export function parseSearchInput(input: string): ParsedSearchInput {
 
     if (key === 'after' || key === 'before') {
       requireDate(rawValue)
-      if (key === 'after') filters.dateFrom = rawValue
-      else filters.dateTo = previousDate(rawValue)
+      if (key === 'after') {
+        if (!filters.dateFrom || rawValue > filters.dateFrom) {
+          filters.dateFrom = rawValue
+        }
+      } else {
+        const end = previousDate(rawValue)
+        if (!filters.dateTo || end < filters.dateTo) filters.dateTo = end
+      }
       continue
     }
 

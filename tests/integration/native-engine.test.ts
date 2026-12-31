@@ -182,6 +182,24 @@ test(
         (await search('from:TEST_one%tag kelp')).result?.rows.length,
         1
       )
+      for (const dates of [
+        'after:2027-01-01 after:2026-01-01',
+        'after:2026-01-01 after:2027-01-01',
+        'before:2026-01-01 before:2027-01-01',
+        'before:2027-01-01 before:2026-01-01'
+      ]) {
+        assert.deepEqual((await search(`kelp ${dates}`)).result?.rows, [])
+      }
+      assert.match(
+        (await search('after:2027-01-01 after:2025-01-01 before:2026-01-01'))
+          .error ?? '',
+        /earlier/
+      )
+      assert.equal(
+        (await search('kelp after:2026-01-01 before:2027-01-01 before:2028-01-01'))
+          .result?.rows.length,
+        1
+      )
       const hit = (await search('from:Test kelp')).result?.rows[0]
       assert.ok(hit)
       assert.equal(hit.subject, 'HTML-only order')
