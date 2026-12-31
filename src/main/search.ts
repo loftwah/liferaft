@@ -203,8 +203,8 @@ export class SearchService {
     }
 
     if (query.filters.sender.trim()) {
-      clauses.push("LOWER(COALESCE(m.from_text, '')) LIKE ?")
-      params.push(`%${query.filters.sender.trim().toLowerCase()}%`)
+      clauses.push("instr(LOWER(COALESCE(m.from_text, '')), ?) > 0")
+      params.push(query.filters.sender.trim().toLowerCase())
     }
 
     if (query.filters.dateFrom) {

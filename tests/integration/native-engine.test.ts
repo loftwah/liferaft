@@ -37,7 +37,7 @@ test(
       [
         'From test@example.test Thu Nov 12 00:00:00 2026',
         'Subject: HTML-only order',
-        'From: Test <test@example.test>',
+        'From: Test <test_one%tag@example.test>',
         'To: Bob <bob@example.test>',
         'Date: Thu, 12 Nov 2026 00:00:00 +0000',
         'Content-Type: text/html; charset=utf-8',
@@ -174,6 +174,12 @@ test(
       assert.equal(
         (await search('kelp after:2024-02-29 before:2026-11-13')).result?.rows
           .length,
+        1
+      )
+      assert.deepEqual((await search('from:te_t kelp')).result?.rows, [])
+      assert.deepEqual((await search('from:te%t kelp')).result?.rows, [])
+      assert.equal(
+        (await search('from:TEST_one%tag kelp')).result?.rows.length,
         1
       )
       const hit = (await search('from:Test kelp')).result?.rows[0]
