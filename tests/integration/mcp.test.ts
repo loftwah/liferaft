@@ -25,13 +25,17 @@ function scratch(t: TestContext) {
   return directory
 }
 
-async function prepareFixture(t: TestContext, interrupt = false) {
+async function prepareFixture(
+  t: TestContext,
+  interrupt = false,
+  example?: Buffer
+) {
   const directory = scratch(t)
   const dataPath = path.join(directory, 'config', 'liferaft')
   const outputPath = path.join(directory, 'recovery')
   fs.mkdirSync(outputPath)
   const sourcePath = path.join(directory, 'fictional.mbox')
-  const original = fictionalInvoiceMbox(true)
+  const original = example ?? fictionalInvoiceMbox(true)
   fs.writeFileSync(sourcePath, original)
   const catalog = new CatalogStore({ baseDir: dataPath })
   const dbPath = catalog.getArchiveDbPath('archive-one')
@@ -62,7 +66,10 @@ async function prepareFixture(t: TestContext, interrupt = false) {
     () => {},
     () => false
   )
-  assert.deepEqual(summary, { messageCount: 1, attachmentCount: 1 })
+  assert.deepEqual(summary, {
+    messageCount: example ? 2 : 1,
+    attachmentCount: 1
+  })
   catalog.upsertArchive({
     id: 'archive-one',
     name: 'fictional.mbox',
@@ -428,4 +435,42 @@ test('disconnect waits for in-progress export cleanup before the host quits (con
   await exporting
   assert.deepEqual(fs.readdirSync(f.outputPath), [])
   assert.deepEqual(fs.readFileSync(f.sourcePath), f.original)
+})
+
+test('the public two-message example recovers the exact invoice and original email', async (t) => {
+  const source = fs.readFileSync(
+    new URL('../../site/public/media/invoice/Alice.mbox', import.meta.url)
+  )
+  const f = await prepareFixture(t, false, source)
+  await using client = new WireClient(f.dataPath)
+  await client.initialise('2026-07-28')
+  const results = await client.call('liferaft_search', { query: 'invoice' })
+  assert.equal(references.parse(results.structuredContent.results).length, 2)
+  const found = await client.call('liferaft_search', {
+    query: 'filename:invoice.pdf filetype:pdf'
+  })
+  const selected = references.parse(found.structuredContent.results)
+  assert.equal(selected.length, 1)
+  const sourceRef = selected[0].sourceRef
+  const read = await client.call('liferaft_read_message', { sourceRef })
+  const [attachment] = references.parse(read.structuredContent.attachments)
+  const directoryId = f.grant.exportDirectories[0].id
+  const start = source.indexOf(10) + 1
+  const end = source.indexOf('\nFrom ', start) + 1
+  assert.equal(end - start, 1356)
+  const expected = source.subarray(start, end)
+  for (const [kind, ref, bytes] of [
+    ['attachment', attachment.sourceRef, invoice],
+    ['message', sourceRef, expected]
+  ] as const) {
+    const output = await client.call('liferaft_export_' + kind, {
+      sourceRef: ref,
+      directoryId
+    })
+    assert.equal(output.structuredContent.status, 'exported')
+    const saved = z.string().parse(output.structuredContent.path)
+    assert.equal(path.dirname(fs.realpathSync(saved)), fs.realpathSync(f.outputPath))
+    assert.deepEqual(fs.readFileSync(saved), bytes)
+  }
+  assert.deepEqual(fs.readFileSync(f.sourcePath), source)
 })
