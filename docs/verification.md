@@ -1,5 +1,24 @@
 # Liferaft verification
 
+## 0.4.5 interaction replay
+
+[Recover the same invoice through the Mac window and local client](interaction-replay.md).
+On 1 January 2027 the supported Mac package passed 38 owner actions
+and six checks on a local client. The website passed 60 visitor actions
+across three browser sessions. Both isolated browsers reached a challenge
+on one redirect. Regular Chrome reached the final destination. The original
+Chrome seek failure was repaired and retested on the live Worker.
+
+| Target | Verified | Observed failing after replay | Untested | Blocked |
+| --- | ---: | ---: | ---: | ---: |
+| Rune 0.4.5, Apple silicon | 38 | 0 | 0 | 0 |
+| Packaged stdio, local protocol client | 6 | 0 | 0 | 0 |
+| Public website, combined visitor coverage | 60 | 0 | 0 | 0 |
+
+The rows count distinct actions on the named targets. The earlier desktop and
+client versions below retain their original results. No current Windows, Linux,
+hardware phone or hosted agent compatibility is inferred.
+
 ## 0.4.1 invoice and reminder
 
 On Apple silicon, macOS 26.6.2, open [Alice’s fictional MBOX](../site/public/media/invoice/Alice.mbox)
